@@ -3,2222 +3,509 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Transport Price Calculator & Quotation System</title>
-<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700;800&family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+<title>SST Transport - ใบเสนอราคาขนส่ง</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
 <style>
 /* ===== Core styles ===== */
 :root{
-  --bg:#f5f7fa; --card:#ffffff; --accent:#F5B041; --accent-600:#E89A25;
-  --text:#1a1a2e; --muted:#6c757d; --ok:#28a745; --danger:#e74c3c;
-  --hire-color:#4A90E2; --deposit-color:#F5B041; --general-color:#9B59B6;
-  --success:#2ecc71; --warning:#f39c12; --info:#3498db;
-  --shadow:0 8px 30px rgba(0,0,0,0.08); --shadow-hover:0 15px 35px rgba(0,0,0,0.12);
-  --radius:14px; --radius-sm:10px; --radius-lg:20px;
-  --gradient-primary:linear-gradient(135deg, #F5B041 0%, #ff9f1a 100%);
-  --gradient-hire:linear-gradient(135deg, #4A90E2 0%, #2c80d8 100%);
-  --gradient-deposit:linear-gradient(135deg, #F5B041 0%, #e67e22 100%);
-  --gradient-general:linear-gradient(135deg, #9B59B6 0%, #8e44ad 100%);
+  --bg:#f8f9fa; --card:#ffffff; --accent:#1E88E5; --accent-600:#1565C0;
+  --text:#212529; --muted:#6c757d; --ok:#28a745; --danger:#dc3545;
+  --hire-color:#1E88E5; --deposit-color:#FFB300; --general-color:#8E24AA;
+  --success:#28a745; --info:#007bff;
+  --shadow:0 10px 30px rgba(0,0,0,0.08); --shadow-hover:0 18px 45px rgba(0,0,0,0.12);
+  --radius:16px; --radius-sm:10px; --radius-lg:24px;
+  --gradient-main:linear-gradient(135deg, #1E88E5 0%, #1565C0 100%);
+  --gradient-hire:linear-gradient(135deg, #1E88E5 0%, #1565C0 100%);
+  --gradient-deposit:linear-gradient(135deg, #FFB300 0%, #FF8F00 100%);
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;font-family:'Kanit','Prompt',system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial}
-body{background:var(--bg);display:flex;align-items:flex-start;justify-content:center;padding:12px;background-image:linear-gradient(135deg, #f5f7fa 0%, #e4e9f2 100%);}
+html,body{height:100%;margin:0;font-family:'Kanit','Prompt',sans-serif;font-weight:400}
+body{background:var(--bg);display:flex;align-items:flex-start;justify-content:center;padding:12px;background-image:linear-gradient(135deg, #eef1f6 0%, #fcfcfd 100%);}
 .wrap{max-width:750px;width:100%}
-header{background:var(--card);border-radius:var(--radius-lg);padding:15px;margin-bottom:15px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center;justify-content:space-between;border-left:6px solid var(--accent);position:relative;overflow:hidden}
-header::before{content:'';position:absolute;top:0;right:0;width:150px;height:100%;background:linear-gradient(135deg, rgba(245,176,65,0.1) 0%, rgba(245,176,65,0.03) 100%);z-index:0;}
-.logo{width:60px;height:60px;border-radius:12px;background:var(--gradient-primary);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:24px;box-shadow:0 4px 12px rgba(245,176,65,0.3);position:relative;z-index:1}
-.brand h1{margin:0;font-size:22px;font-weight:800;color:var(--text);position:relative;z-index:1}
-.brand p{margin:0;color:var(--muted);font-size:13px;position:relative;z-index:1}
-.language-switch{margin-left:auto;position:relative;z-index:1}
-.lang-btn{padding:6px 14px;border-radius:8px;border:2px solid #e9ecef;background:#fff;cursor:pointer;font-size:12px;font-weight:600;transition:all 0.3s}
-.lang-btn:hover{background:#f8f9fa;border-color:var(--accent)}
-.lang-btn.active{background:var(--gradient-primary);color:#fff;border-color:transparent;box-shadow:0 4px 10px rgba(245,176,65,0.3)}
 
-.card{background:var(--card);padding:20px;border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:18px;border-top:4px solid var(--accent);transition:transform 0.3s, box-shadow 0.3s}
-.card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover)}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+/* Header & Cards */
+header{background:var(--card);border-radius:var(--radius-lg);padding:18px;margin-bottom:18px;box-shadow:var(--shadow);display:flex;gap:15px;align-items:center;justify-content:space-between;border-left:8px solid var(--accent);position:relative;overflow:hidden}
+.logo{width:65px;height:65px;border-radius:15px;background:var(--gradient-main);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:28px;box-shadow:0 6px 15px rgba(30,136,229,0.3);z-index:1;font-family: 'Kanit';}
+.brand h1{margin:0;font-size:24px;font-weight:700;color:var(--text);z-index:1}
+.brand p{margin:0;color:var(--muted);font-size:14px;z-index:1;font-weight:300}
+.card{background:var(--card);padding:25px;border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:20px;border-top:5px solid var(--accent);transition:transform 0.3s}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 @media(max-width:750px){.row{grid-template-columns:1fr}}
-label{font-size:13px;color:var(--muted);display:block;margin-top:8px;font-weight:500}
-input,select,textarea,button{font-size:14px;font-family:inherit}
-input,select,textarea{width:100%;padding:12px;border-radius:var(--radius-sm);border:2px solid #e9ecef;margin-top:6px;transition:all 0.3s;background:#fff}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(245,176,65,0.15);background:#fff}
-.btn{display:inline-block;padding:12px 18px;border-radius:var(--radius-sm);border:0;cursor:pointer;font-weight:600;transition:all 0.3s;box-shadow:0 4px 8px rgba(0,0,0,0.08);position:relative;overflow:hidden}
-.btn::after{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(255,255,255,0.1);transform:translateX(-100%);transition:transform 0.3s}
-.btn:hover::after{transform:translateX(0)}
-.btn:hover{transform:translateY(-2px);box-shadow:0 6px 15px rgba(0,0,0,0.12)}
-.btn-main{background:var(--gradient-primary);color:#fff}
-.btn-ghost{background:#f8f9fa;color:var(--text)}
-.btn-pdf{background:#0b74de;color:#fff}
-.btn-clear{background:#6c757d;color:#fff}
+
+/* Inputs & Buttons */
+label{font-size:14px;color:var(--muted);display:block;margin-top:10px;font-weight:500}
+input,select,textarea{width:100%;padding:14px;border-radius:var(--radius-sm);border:2px solid #e9ecef;margin-top:8px;font-size:15px;font-family:inherit;transition:all 0.3s;background:#fff;}
+input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(30,136,229,0.15)}
+input:read-only{background:#f4f6f9;cursor:not-allowed;border-style:dashed}
+
+.btn{display:inline-block;padding:14px 22px;border-radius:var(--radius-sm);border:0;cursor:pointer;font-weight:600;transition:all 0.3s;box-shadow:0 4px 10px rgba(0,0,0,0.1);font-size:15px;color:#fff}
+.btn:hover{transform:translateY(-2px)}
+.btn-main{background:var(--gradient-main)}
+.btn-clear{background:#95a5a6}
 .input-group{position:relative}
-.clear-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:14px;cursor:pointer;color:#888;display:none;padding:5px;border-radius:50%;background:rgba(0,0,0,0.05);width:28px;height:28px;display:flex;align-items:center;justify-content:center}
-.clear-btn:hover{background:rgba(0,0,0,0.1)}
-.suggestions{position:absolute;left:0;right:0;background:#fff;border:2px solid var(--accent);border-top:none;max-height:180px;overflow:auto;z-index:60;border-radius:0 0 8px 8px; box-shadow:0 8px 20px rgba(0,0,0,0.15)}
-.suggestion-item{padding:10px;border-bottom:1px solid #f1f1f1;cursor:pointer;transition:background 0.2s}
-.suggestion-item:hover{background:#f6f6f6}
-.result{background:#fff;border-radius:var(--radius-sm);padding:15px;border:2px solid #e9ecef;margin-top:15px;background:linear-gradient(135deg, #f8f9fa 0%, #f1f3f5 100%)}
-.big{font-size:22px;font-weight:800;color:var(--ok)}
-.small{font-size:12px;color:var(--muted)}
-.options{background:#fafafa;border:1px solid #eee;border-radius:8px;padding:10px;margin-top:8px}
-.note{font-size:12px;color:var(--muted)}
-.error{border-color:var(--danger)!important}
-.loading{display:none;text-align:center;padding:6px;color:var(--accent);font-size:12px}
-.muted{color:var(--muted)}
+.clear-btn{position:absolute;right:10px;top:50%;transform:translateY(3px);background:none;border:0;font-size:15px;cursor:pointer;color:#888;padding:5px;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center}
 
-/* Manual deposit inputs */
-.manual-deposit-section{margin-top:15px;padding:12px;background:#fff;border-radius:var(--radius-sm);border:2px dashed #e9ecef}
-.manual-deposit-section label{font-weight:600;color:var(--text)}
+/* Suggestions & Map */
+.suggestions{position:absolute;left:0;right:0;background:#fff;border:1px solid var(--accent);border-top:none;max-height:200px;overflow-y:auto;z-index:60;border-radius:0 0 10px 10px;box-shadow:0 10px 20px rgba(0,0,0,0.1)}
+.suggestion-item{padding:12px;border-bottom:1px solid #f1f1f1;cursor:pointer;font-size:14px}
+.suggestion-item:hover{background:#ecf0f1}
+#map { height: 320px; width: 100%; border-radius: 12px; margin-top: 15px; z-index: 1; border: 2px solid #e9ecef; }
+.distance-result-box{display:none;margin-top:20px;padding:18px;background:#e8f5e8;border:2px solid var(--success);border-radius:10px;font-weight:700}
 
-/* Job type selection */
-.job-type-selector{display:flex;gap:10px;margin-bottom:20px;border-radius:12px;overflow:hidden;background:#f8f9fa;padding:6px;box-shadow:inset 0 2px 8px rgba(0,0,0,0.06)}
-.job-type-btn{flex:1;padding:14px;text-align:center;font-weight:bold;font-size:15px;cursor:pointer;border:none;transition:all 0.3s;border-radius:8px;position:relative;overflow:hidden}
-.job-type-btn::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(255,255,255,0.1);opacity:0;transition:opacity 0.3s}
-.job-type-btn:hover::before{opacity:1}
-.job-type-btn.active{color:#fff;box-shadow:0 6px 15px rgba(0,0,0,0.15);transform:translateY(-2px)}
-.job-type-btn.hire{background:#e8f0fe;color:var(--hire-color)}
-.job-type-btn.hire.active{background:var(--gradient-hire);color:#fff}
-.job-type-btn.deposit{background:#fef3e8;color:var(--deposit-color)}
-.job-type-btn.deposit.active{background:var(--gradient-deposit);color:#fff}
-
-/* Job options panels */
-.job-options-panel{display:none;border-radius:12px;padding:18px;margin-top:15px;position:relative;overflow:hidden}
-.job-options-panel::before{content:'';position:absolute;top:0;left:0;width:6px;height:100%;}
+/* Job Types & Options */
+.job-type-selector{display:flex;gap:12px;margin-bottom:20px;background:#ecf0f1;padding:8px;border-radius:14px}
+.job-type-btn{flex:1;padding:16px;text-align:center;font-weight:700;font-size:16px;cursor:pointer;border-radius:10px;border:none;background:transparent;transition:all 0.3s}
+.job-type-btn.active{color:#fff;box-shadow:0 4px 10px rgba(0,0,0,0.15)}
+.job-type-btn.hire.active{background:var(--gradient-hire)}
+.job-type-btn.deposit.active{background:var(--gradient-deposit)}
+.job-options-panel{display:none;padding:20px;border-radius:var(--radius);border:1px solid #bdc3c7;margin-top:15px}
 .job-options-panel.active{display:block}
-.hire-options{background:#e8f0fe;border:2px solid var(--hire-color)}
-.hire-options::before{background:var(--hire-color)}
-.deposit-options{background:#fef3e8;border:2px solid var(--deposit-color)}
-.deposit-options::before{background:var(--deposit-color)}
+.hire-options{background:#e8f0fe;border-left:6px solid var(--hire-color)}
+.deposit-options{background:#fef3e8;border-left:6px solid var(--deposit-color)}
 
-/* Service options */
-.service-options{margin-top:12px}
-.service-option-group{margin-bottom:15px}
-.service-option-label{font-weight:bold;margin-bottom:8px;display:block;font-size:14px;color:var(--text)}
+/* Service & Urgency */
 .service-option-choices{display:flex;gap:12px;flex-wrap:wrap}
-.service-option-choice{display:flex;align-items:center;gap:6px;font-size:13px;padding:8px 12px;background:#fff;border-radius:8px;border:2px solid #e9ecef;transition:all 0.2s}
-.service-option-choice:hover{border-color:var(--accent)}
-.service-option-choice input{margin:0;width:auto}
-
-/* Distance calculation section */
-.distance-calc-card{margin-bottom:20px}
-.distance-buttons{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
-
-/* Extra services */
-.extra-services{margin-top:12px;padding:15px;background:#f0f8ff;border-radius:8px;border:2px solid #cce5ff}
-.extra-service-option{margin-top:8px}
-
-/* Read-only inputs */
-input[readonly]{background-color:#f8f9fa;cursor:not-allowed;border-color:#dee2e6}
-input[readonly]:focus{border-color:#dee2e6;box-shadow:none}
-
-/* Urgency buttons */
+.service-option-choice{display:flex;align-items:center;gap:6px;padding:10px 15px;background:#fff;border-radius:10px;border:2px solid #e9ecef;cursor:pointer}
+.service-option-choice.active{border-color:var(--accent);box-shadow:0 0 0 2px rgba(30,136,229,0.2)}
 .urgency-buttons{display:flex;gap:8px;margin-top:12px}
-.urgency-btn{flex:1;padding:12px;text-align:center;border:2px solid #ddd;border-radius:8px;cursor:pointer;background:#fff;transition:all 0.3s;font-size:13px;position:relative;overflow:hidden}
-.urgency-btn::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(255,255,255,0.1);opacity:0;transition:opacity 0.3s}
-.urgency-btn:hover::before{opacity:1}
-.urgency-btn.active{border-color:var(--hire-color);background:var(--hire-color);color:#fff;font-weight:bold;box-shadow:0 4px 10px rgba(74,144,226,0.3)}
-.urgency-btn.deposit-urgency.active{border-color:var(--deposit-color);background:var(--deposit-color);box-shadow:0 4px 10px rgba(245,176,65,0.3)}
+.urgency-btn{flex:1;padding:12px;text-align:center;border:2px solid #ddd;border-radius:8px;cursor:pointer;background:#fff}
+.urgency-btn.active{background:var(--hire-color);color:#fff;border-color:var(--hire-color)}
+.deposit-urgency.active{background:var(--deposit-color);border-color:var(--deposit-color)}
 
-/* Pet cage option */
-.cage-option{margin-top:10px;padding:10px;background:#f9f9f9;border-radius:8px;border:1px solid #eee}
+/* Helpers */
+.hidden-input, .manual-deposit-section { display: none !important; }
+.manual-deposit-section-visible { display: block; }
+#output{border-top-color:var(--success);background:#f4f6f7}
+.big{font-size:28px;font-weight:800;background:linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 
-/* Distance result */
-.distance-result-box{display:none;margin-top:12px;padding:15px;background:#e8f5e8;border-radius:8px;border:2px solid #28a745;font-size:15px;animation:fadeIn 0.5s}
-@keyframes fadeIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
-
-/* General goods options */
-.general-options{padding:15px;background:#f9f0ff;border-radius:8px;border:2px solid var(--general-color);margin-top:15px}
-.general-options::before{content:'';position:absolute;top:0;left:0;width:6px;height:100%;background:var(--general-color)}
-
-.footer-version{font-size:11px;color:#999;text-align:center;padding:12px 0;}
-
-/* Tooltip */
-.tooltip{position:relative;display:inline-block}
-.tooltip .tooltiptext{visibility:hidden;width:200px;background-color:#333;color:#fff;text-align:center;border-radius:6px;padding:8px;position:absolute;z-index:1;bottom:125%;left:50%;margin-left:-100px;opacity:0;transition:opacity 0.3s;font-size:12px}
-.tooltip:hover .tooltiptext{visibility:visible;opacity:1}
-
-/* Price adjustment section */
-.price-adjust-section{background:linear-gradient(135deg, #f0f8ff 0%, #e6f2ff 100%);border-radius:10px;padding:15px;border:2px solid #cce5ff;margin-top:15px}
-
-/* Output section styling */
-#output{border-color:#e74c3c;animation:fadeIn 0.6s}
-#output .big{font-size:24px;background:linear-gradient(135deg, #28a745 0%, #20c997 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-
-/* Toggle switches */
-.toggle-switch{position:relative;display:inline-block;width:50px;height:24px}
-.toggle-switch input{opacity:0;width:0;height:0}
-.toggle-slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:#ccc;transition:.4s;border-radius:34px}
-.toggle-slider:before{position:absolute;content:"";height:16px;width:16px;left:4px;bottom:4px;background-color:white;transition:.4s;border-radius:50%}
-input:checked + .toggle-slider{background-color:var(--accent)}
-input:checked + .toggle-slider:before{transform:translateX(26px)}
+/* Floating Contact */
+.floating-contact{position:fixed;right:16px;bottom:20px;display:flex;flex-direction:column;gap:12px;z-index:9999}
+.floating-btn{display:flex;align-items:center;gap:10px;padding:14px 18px;border-radius:50px;color:#fff;font-weight:700;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25);font-size:15px;transition:transform .2s}
+.floating-btn:hover{transform:translateY(-2px)}
+.floating-phone{background:#28a745}
+.floating-line{background:#06c755}
+.floating-facebook{background:#1877f2}
 </style>
 </head>
 <body>
+
 <div class="wrap">
   <header>
-    <div style="display:flex;gap:12px;align-items:center">
-      <div class="logo"><i class="fas fa-truck-moving"></i></div>
+    <div style="display:flex;gap:15px;align-items:center">
+      <div class="logo">SST</div> 
       <div class="brand">
-        <h1 id="header-title">ทรัพย์สินขนส่ง <span style="font-size:14px;color:var(--accent)">PRO</span></h1>
-        <p id="header-subtitle">โปรแกรมคำนวณราคาขนส่ง • โทร: 096-410-4396</p>
+        <h1>SST Transport</h1>
+        <p>โปรแกรมคำนวณราคาขนส่ง</p>
       </div>
-    </div>
-    <div class="language-switch">
-      <button id="langThai" class="lang-btn active"><i class="fas fa-flag"></i> ไทย</button>
-      <button id="langEng" class="lang-btn"><i class="fas fa-flag-usa"></i> English</button>
     </div>
   </header>
 
   <div class="card distance-calc-card">
-    <h3 style="margin-top:0;font-size:17px" id="calc-title">
-      <span class="th-text"><i class="fas fa-map-marked-alt"></i> คำนวณระยะทาง</span>
-      <span class="en-text" style="display:none"><i class="fas fa-map-marked-alt"></i> Calculate Distance</span>
-    </h3>
-    
+    <h3 style="margin-top:0;font-size:18px;color:var(--text)"><i class="fas fa-map-marked-alt"></i> ข้อมูลเส้นทาง</h3>
     <div class="row">
       <div>
-        <label for="startInput" class="th-text"><i class="fas fa-map-marker-alt"></i> ต้นทาง</label>
-        <label for="startInput" class="en-text" style="display:none"><i class="fas fa-map-marker-alt"></i> Origin</label>
+        <label>ต้นทาง</label>
         <div class="input-group">
-          <input id="startInput" type="text" placeholder="อำเภอ, จังหวัด" aria-label="ต้นทาง" autocomplete="off">
-          <button id="clearStart" class="clear-btn" title="ล้าง"><i class="fas fa-times"></i></button>
-          <div id="startSuggestions" class="suggestions" role="listbox" aria-label="คำแนะนำต้นทาง"></div>
+          <input id="startInput" type="text" placeholder="ค้นหาต้นทาง..." autocomplete="off">
+          <button id="clearStart" class="clear-btn" style="display:none"><i class="fas fa-times"></i></button>
+          <div id="startSuggestions" class="suggestions"></div>
         </div>
       </div>
-
       <div>
-        <label for="endInput" class="th-text"><i class="fas fa-flag-checkered"></i> ปลายทาง</label>
-        <label for="endInput" class="en-text" style="display:none"><i class="fas fa-flag-checkered"></i> Destination</label>
+        <label>ปลายทาง</label>
         <div class="input-group">
-          <input id="endInput" type="text" placeholder="อำเภอ, จังหวัด" aria-label="ปลายทาง" autocomplete="off">
-          <button id="clearEnd" class="clear-btn" title="ล้าง"><i class="fas fa-times"></i></button>
-          <div id="endSuggestions" class="suggestions" role="listbox" aria-label="คำแนะนำปลายทาง"></div>
+          <input id="endInput" type="text" placeholder="ค้นหาปลายทาง..." autocomplete="off">
+          <button id="clearEnd" class="clear-btn" style="display:none"><i class="fas fa-times"></i></button>
+          <div id="endSuggestions" class="suggestions"></div>
         </div>
       </div>
     </div>
 
-    <div class="distance-buttons">
-      <button id="calcAutoDistance" class="btn btn-main">
-        <span class="th-text"><i class="fas fa-calculator"></i> คำนวณระยะทาง</span>
-        <span class="en-text" style="display:none"><i class="fas fa-calculator"></i> Calculate Distance</span>
-      </button>
-      <button id="clearSearch" class="btn btn-clear">
-        <span class="th-text"><i class="fas fa-trash-alt"></i> ล้างค้นหา</span>
-        <span class="en-text" style="display:none"><i class="fas fa-trash-alt"></i> Clear Search</span>
-      </button>
-      <div id="distanceLoading" class="loading">
-        <span class="th-text"><i class="fas fa-spinner fa-spin"></i> กำลังคำนวณ...</span>
-        <span class="en-text" style="display:none"><i class="fas fa-spinner fa-spin"></i> Calculating...</span>
-      </div>
+    <div style="margin-top:15px; display:flex; gap:10px;">
+      <button id="calcAutoDistance" class="btn btn-main"><i class="fas fa-calculator"></i> คำนวณเส้นทาง</button>
+      <button id="clearSearch" class="btn btn-clear"><i class="fas fa-trash-alt"></i> ล้าง</button>
+      <div id="distanceLoading" style="display:none; align-self:center; color:var(--accent);">กำลังคำนวณ...</div>
     </div>
 
     <div id="distanceResult" class="distance-result-box">
-      <div style="font-weight:700;color:#1D8348">
-        <span class="th-text"><i class="fas fa-road"></i> ระยะทาง:</span>
-        <span class="en-text" style="display:none"><i class="fas fa-road"></i> Distance:</span>
-        <span id="calculatedDistance">0</span> 
-        <span class="th-text">กม.</span>
-        <span class="en-text" style="display:none">km</span>
-      </div>
-      <div class="note" style="margin-top:6px">
-        <span class="th-text">ระบบจะใช้ระยะทางนี้ในการคำนวณราคา</span>
-        <span class="en-text" style="display:none">This distance will be used for price calculation</span>
+      <div style="color:var(--success)">
+        <i class="fas fa-road"></i> ระยะทาง: <span id="calculatedDistance">0</span> กม.
       </div>
     </div>
   </div>
 
+  <div class="card" id="mapCard" style="display:none">
+    <h3 style="margin-top:0;font-size:18px;color:var(--text)"><i class="fas fa-map"></i> แผนที่เส้นทาง</h3>
+    <div id="map"></div>
+  </div>
+
   <div class="card">
-    <h2 style="margin-top:0;font-size:18px" id="job-type-title">
-      <span class="th-text"><i class="fas fa-tasks"></i> ประเภทงาน</span>
-      <span class="en-text" style="display:none"><i class="fas fa-tasks"></i> Service Type</span>
-    </h2>
-    
+    <h2 style="margin-top:0;font-size:18px;color:var(--text)"><i class="fas fa-tasks"></i> ประเภทงาน</h2>
     <div class="job-type-selector">
-      <button class="job-type-btn hire active" data-job="hire">
-        <span class="th-text"><i class="fas fa-truck-loading"></i> งานเหมา</span>
-        <span class="en-text" style="display:none"><i class="fas fa-truck-loading"></i> Hire</span>
-      </button>
-      <button class="job-type-btn deposit" data-job="deposit">
-        <span class="th-text"><i class="fas fa-box-open"></i> งานฝาก</span>
-        <span class="en-text" style="display:none"><i class="fas fa-box-open"></i> Deposit</span>
-      </button>
+      <button class="job-type-btn hire active" data-job="hire"><i class="fas fa-truck-loading"></i> งานเหมา</button>
+      <button class="job-type-btn deposit" data-job="deposit"><i class="fas fa-box-open"></i> งานฝาก</button>
     </div>
 
     <div id="hireOptions" class="job-options-panel hire-options active">
-      <h3 style="color:var(--hire-color);margin-top:0;font-size:16px">
-        <span class="th-text"><i class="fas fa-truck-loading"></i> งานเหมา</span>
-        <span class="en-text" style="display:none"><i class="fas fa-truck-loading"></i> Hire Service</span>
-      </h3>
-      
-      <div class="row">
-        <div>
-          <label for="hireDistance" class="th-text"><i class="fas fa-road"></i> ระยะทาง (กม.)</label>
-          <label for="hireDistance" class="en-text" style="display:none"><i class="fas fa-road"></i> Distance (km)</label>
-          <input id="hireDistance" type="number" placeholder="ระบบจะคำนวณอัตโนมัติ" readonly>
-        </div>
-      </div>
-      
-      <!-- Manual deposit input for hire -->
-      <div class="manual-deposit-section">
-        <label for="hireDeposit" class="th-text"><i class="fas fa-hand-holding-usd"></i> มัดจำ (บาท)</label>
-        <label for="hireDeposit" class="en-text" style="display:none"><i class="fas fa-hand-holding-usd"></i> Deposit (THB)</label>
-        <input id="hireDeposit" type="number" placeholder="กรอกจำนวนมัดจำ" value="1000">
-        <div class="note" style="margin-top:4px">
-          <span class="th-text">ค่าเริ่มต้น: 1,000 บาท (สามารถแก้ไขได้)</span>
-          <span class="en-text" style="display:none">Default: 1,000 THB (editable)</span>
-        </div>
-      </div>
-      
-      <div style="margin-top:15px">
-        <div class="service-option-label th-text"><i class="fas fa-clock"></i> ความเร่งด่วน:</div>
-        <div class="service-option-label en-text" style="display:none"><i class="fas fa-clock"></i> Urgency:</div>
-        
+      <h3 style="color:var(--hire-color);margin-top:0;font-size:17px">งานเหมา (Private Hire)</h3>
+      <input id="hireDistance" type="number" class="hidden-input" value="0">
+      <div style="margin-top:20px">
+        <label>ความเร่งด่วน:</label>
         <div class="urgency-buttons">
-          <div class="urgency-btn active" data-urgency="normal">
-            <span class="th-text">ปกติ (2-3 วัน) - เร่งด่วนเรื่องระยะเวลาการจัดส่ง</span>
-            <span class="en-text" style="display:none">Normal (2-3 days) - Urgent delivery time</span>
-          </div>
-          <div class="urgency-btn" data-urgency="fast">
-            <span class="th-text"><i class="fas fa-bolt"></i> ด่วน +1,500</span>
-            <span class="en-text" style="display:none"><i class="fas fa-bolt"></i> Fast +1,500</span>
-          </div>
+          <div class="urgency-btn active" data-urgency="normal">ปกติ (2-3 วัน)</div>
+          <div class="urgency-btn" data-urgency="fast"><i class="fas fa-bolt"></i> ด่วนพิเศษ (+1,500฿)</div>
         </div>
       </div>
-      
-      <div class="extra-services">
-        <div class="service-option-label th-text"><i class="fas fa-plus-circle"></i> บริการเพิ่มเติม:</div>
-        <div class="service-option-label en-text" style="display:none"><i class="fas fa-plus-circle"></i> Extra Services:</div>
-        
-        <div class="extra-service-option">
-          <label>
-            <input type="checkbox" id="driverHelp">
-            <span class="th-text">ช่วยขนจากคนขับ +150 บาท</span>
-            <span class="en-text" style="display:none">Driver help +150</span>
-          </label>
-        </div>
-        
-        <div class="extra-service-option">
-          <label>
-            <input type="checkbox" id="extraPorter">
-            <span class="th-text">คนขนเพิ่ม +300 บาท</span>
-            <span class="en-text" style="display:none">Extra porter +300</span>
-          </label>
+      <div style="margin-top:20px;padding:15px;background:#fff;border-radius:10px;">
+        <label>บริการเพิ่มเติม:</label>
+        <div style="display:flex;gap:15px;flex-wrap:wrap">
+          <label><input type="checkbox" id="driverHelp"> ช่วยขนจากคนขับ (+150฿)</label>
+          <label><input type="checkbox" id="extraPorter"> คนขนเพิ่ม (+300฿)</label>
         </div>
       </div>
     </div>
 
     <div id="depositOptions" class="job-options-panel deposit-options">
-      <h3 style="color:var(--deposit-color);margin-top:0;font-size:16px">
-        <span class="th-text"><i class="fas fa-box-open"></i> งานฝาก</span>
-        <span class="en-text" style="display:none"><i class="fas fa-box-open"></i> Deposit Service</span>
-      </h3>
-      
-      <div class="service-options">
-        <div class="service-option-group">
-          <label class="service-option-label th-text"><i class="fas fa-list"></i> เลือกบริการ:</label>
-          <label class="service-option-label en-text" style="display:none"><i class="fas fa-list"></i> Select Service:</label>
-          <div class="service-option-choices">
-            <label class="service-option-choice">
-              <input type="radio" name="depositType" value="pet" checked>
-              <span class="th-text"><i class="fas fa-paw"></i> สัตว์เลี้ยง</span>
-              <span class="en-text" style="display:none"><i class="fas fa-paw"></i> Pets</span>
-            </label>
-            <label class="service-option-choice">
-              <input type="radio" name="depositType" value="motorcycle">
-              <span class="th-text"><i class="fas fa-motorcycle"></i> มอเตอร์ไซค์</span>
-              <span class="en-text" style="display:none"><i class="fas fa-motorcycle"></i> Motorcycle</span>
-            </label>
-            <label class="service-option-choice">
-              <input type="radio" name="depositType" value="general">
-              <span class="th-text"><i class="fas fa-box"></i> สินค้าทั่วไป</span>
-              <span class="en-text" style="display:none"><i class="fas fa-box"></i> General Goods</span>
-            </label>
-          </div>
-        </div>
+      <h3 style="color:var(--deposit-color);margin-top:0;font-size:17px">งานฝาก (Shared Load)</h3>
+      <div class="service-option-choices" style="gap:15px; margin-bottom:15px;">
+        <label class="service-option-choice active"><input type="radio" name="depositType" value="pet" checked> <i class="fas fa-paw"></i> สัตว์เลี้ยง</label>
+        <label class="service-option-choice"><input type="radio" name="depositType" value="motorcycle"> <i class="fas fa-motorcycle"></i> มอเตอร์ไซค์</label>
+        <label class="service-option-choice"><input type="radio" name="depositType" value="general"> <i class="fas fa-box"></i> สินค้าทั่วไป</label>
       </div>
-
+      
       <div id="petOptions" class="service-option-group">
-        <label class="service-option-label th-text"><i class="fas fa-dog"></i> ประเภทสัตว์:</label>
-        <label class="service-option-label en-text" style="display:none"><i class="fas fa-dog"></i> Pet Type:</label>
-        <div class="service-option-choices" style="flex-direction:column;gap:8px">
-          <label class="service-option-choice">
-            <input type="radio" name="petSize" value="small" checked>
-            <span class="th-text">หมาเล็ก/แมวเล็ก - 1,500 + ระยะทาง×3</span>
-            <span class="en-text" style="display:none">Small dog/cat - 1,500 + distance×3</span>
-          </label>
-          <label class="service-option-choice">
-            <input type="radio" name="petSize" value="largeCat">
-            <span class="th-text">แมวใหญ่ - 1,800 + ระยะทาง×3</span>
-            <span class="en-text" style="display:none">Large cat - 1,800 + distance×3</span>
-          </label>
-          <label class="service-option-choice">
-            <input type="radio" name="petSize" value="largeDog">
-            <span class="th-text">หมาใหญ่ - 1,000 + ระยะทาง×8</span>
-            <span class="en-text" style="display:none">Large dog - 1,000 + distance×8</span>
-          </label>
+        <label>ประเภทสัตว์:</label>
+        <div class="service-option-choices" style="margin-bottom:10px">
+          <label class="service-option-choice"><input type="radio" name="petSize" value="small" checked> หมา/แมวเล็ก</label>
+          <label class="service-option-choice"><input type="radio" name="petSize" value="largeCat"> แมวใหญ่</label>
+          <label class="service-option-choice"><input type="radio" name="petSize" value="largeDog"> หมาใหญ่</label>
         </div>
-        
-        <div class="cage-option">
-          <label>
-            <input type="checkbox" id="cageService">
-            <span class="th-text">บริการซื้อกรง +500 บาท</span>
-            <span class="en-text" style="display:none">Cage service +500</span>
-          </label>
-        </div>
-        
-        <div style="margin-top:15px">
-          <div class="service-option-label th-text"><i class="fas fa-clock"></i> ความเร่งด่วน:</div>
-          <div class="service-option-label en-text" style="display:none"><i class="fas fa-clock"></i> Urgency:</div>
-          
-          <div class="urgency-buttons">
-            <div class="urgency-btn deposit-urgency active" data-urgency="normal">
-              <span class="th-text">ปกติ (1-2 วัน)</span>
-              <span class="en-text" style="display:none">Normal (1-2 days)</span>
-            </div>
-            <div class="urgency-btn deposit-urgency" data-urgency="fast">
-              <span class="th-text"><i class="fas fa-bolt"></i> ด่วน +500</span>
-              <span class="en-text" style="display:none"><i class="fas fa-bolt"></i> Fast +500</span>
-            </div>
-          </div>
-        </div>
-        
-        <!-- Manual deposit input for pet -->
-        <div class="manual-deposit-section" style="margin-top:15px">
-          <label for="petDeposit" class="th-text"><i class="fas fa-hand-holding-usd"></i> มัดจำ (บาท)</label>
-          <label for="petDeposit" class="en-text" style="display:none"><i class="fas fa-hand-holding-usd"></i> Deposit (THB)</label>
-          <input id="petDeposit" type="number" placeholder="กรอกจำนวนมัดจำ" value="500">
-          <div class="note" style="margin-top:4px">
-            <span class="th-text">ค่าเริ่มต้น: 500 บาท (สามารถแก้ไขได้)</span>
-            <span class="en-text" style="display:none">Default: 500 THB (editable)</span>
-          </div>
-        </div>
+        <label class="service-option-choice" style="width:fit-content"><input type="checkbox" id="cageService"> ซื้อกรง (+500฿)</label>
       </div>
 
       <div id="motorOptions" class="service-option-group" style="display:none">
-        <label class="service-option-label th-text"><i class="fas fa-motorcycle"></i> ประเภทมอเตอร์ไซค์:</label>
-        <label class="service-option-label en-text" style="display:none"><i class="fas fa-motorcycle"></i> Motorcycle Type:</label>
-        <div class="service-option-choices" style="flex-direction:column;gap:8px">
-          <label class="service-option-choice">
-            <input type="radio" name="motorClass" value="small" checked>
-            <span class="th-text">80-150cc - 1,000 + ระยะทาง×3</span>
-            <span class="en-text" style="display:none">80-150cc - 1,000 + distance×3</span>
-          </label>
-          <label class="service-option-choice">
-            <input type="radio" name="motorClass" value="medium">
-            <span class="th-text">160-400cc - 1,500 + ระยะทาง×3</span>
-            <span class="en-text" style="display:none">160-400cc - 1,500 + distance×3</span>
-          </label>
-          <label class="service-option-choice">
-            <input type="radio" name="motorClass" value="big">
-            <span class="th-text">500-1000cc - 2,000 + ระยะทาง×3</span>
-            <span class="en-text" style="display:none">500-1000cc - 2,000 + distance×3</span>
-          </label>
-        </div>
-        
-        <div style="margin-top:15px">
-          <div class="service-option-label th-text"><i class="fas fa-clock"></i> ความเร่งด่วน:</div>
-          <div class="service-option-label en-text" style="display:none"><i class="fas fa-clock"></i> Urgency:</div>
-          
-          <div class="urgency-buttons">
-            <div class="urgency-btn deposit-urgency active" data-urgency="normal">
-              <span class="th-text">ปกติ (2-3 วัน)</span>
-              <span class="en-text" style="display:none">Normal (2-3 days)</span>
-            </div>
-            <div class="urgency-btn deposit-urgency" data-urgency="fast">
-              <span class="th-text"><i class="fas fa-bolt"></i> ด่วน +500</span>
-              <span class="en-text" style="display:none"><i class="fas fa-bolt"></i> Fast +500</span>
-            </div>
-          </div>
-        </div>
-        
-        <!-- Manual deposit input for motorcycle -->
-        <div class="manual-deposit-section" style="margin-top:15px">
-          <label for="motorDeposit" class="th-text"><i class="fas fa-hand-holding-usd"></i> มัดจำ (บาท)</label>
-          <label for="motorDeposit" class="en-text" style="display:none"><i class="fas fa-hand-holding-usd"></i> Deposit (THB)</label>
-          <input id="motorDeposit" type="number" placeholder="กรอกจำนวนมัดจำ" value="500">
-          <div class="note" style="margin-top:4px">
-            <span class="th-text">ค่าเริ่มต้น: 500-1,000 บาท (สามารถแก้ไขได้)</span>
-            <span class="en-text" style="display:none">Default: 500-1,000 THB (editable)</span>
-          </div>
-        </div>
+         <label>ขนาดเครื่องยนต์:</label>
+         <div class="service-option-choices">
+           <label class="service-option-choice"><input type="radio" name="motorClass" value="small" checked> 80-150cc</label>
+           <label class="service-option-choice"><input type="radio" name="motorClass" value="medium"> 160-400cc</label>
+           <label class="service-option-choice"><input type="radio" name="motorClass" value="big"> 500cc+</label>
+         </div>
       </div>
 
       <div id="generalOptions" class="service-option-group" style="display:none">
-        <div class="general-options">
-          <h4 style="margin-top:0;color:var(--general-color)">
-            <span class="th-text"><i class="fas fa-box"></i> สินค้าทั่วไป (กรอกราคาเอง)</span>
-            <span class="en-text" style="display:none"><i class="fas fa-box"></i> General Goods (Manual Price)</span>
-          </h4>
-          
-          <div class="row">
-            <div>
-              <label for="generalPrice" class="th-text"><i class="fas fa-money-bill-wave"></i> ราคาขนส่ง (บาท)</label>
-              <label for="generalPrice" class="en-text" style="display:none"><i class="fas fa-money-bill-wave"></i> Transport Price (THB)</label>
-              <input id="generalPrice" type="number" placeholder="กรอกราคาขนส่งเอง" value="0">
-            </div>
-            <div>
-              <label for="generalDeposit" class="th-text"><i class="fas fa-hand-holding-usd"></i> มัดจำ (บาท)</label>
-              <label for="generalDeposit" class="en-text" style="display:none"><i class="fas fa-hand-holding-usd"></i> Deposit (THB)</label>
-              <input id="generalDeposit" type="number" placeholder="กรอกจำนวนมัดจำ" value="500">
-            </div>
-          </div>
-          
-          <div style="margin-top:15px">
-            <div class="service-option-label th-text"><i class="fas fa-clock"></i> ความเร่งด่วน:</div>
-            <div class="service-option-label en-text" style="display:none"><i class="fas fa-clock"></i> Urgency:</div>
-            
-            <div class="urgency-buttons">
-              <div class="urgency-btn deposit-urgency active" data-urgency="normal">
-                <span class="th-text">ปกติ (2-3 วัน)</span>
-                <span class="en-text" style="display:none">Normal (2-3 days)</span>
-              </div>
-              <div class="urgency-btn deposit-urgency" data-urgency="fast">
-                <span class="th-text"><i class="fas fa-bolt"></i> ด่วน +500</span>
-                <span class="en-text" style="display:none"><i class="fas fa-bolt"></i> Fast +500</span>
-              </div>
-            </div>
-          </div>
-          
-          <div class="note" style="margin-top:10px;padding:8px;background:#fff;border-radius:6px">
-            <span class="th-text"><i class="fas fa-info-circle"></i> หมายเหตุ: สำหรับสินค้าทั่วไป ให้กรอกราคาขนส่งและมัดจำด้วยตนเอง</span>
-            <span class="en-text" style="display:none"><i class="fas fa-info-circle"></i> Note: For general goods, enter transport price and deposit manually</span>
-          </div>
+        <label>รายละเอียดสินค้า:</label>
+        <input id="generalDescription" type="text" placeholder="เช่น เฟอร์นิเจอร์, กล่อง 5 ใบ">
+        <div style="font-size:13px;color:#888;margin-top:5px">*ราคาเหมาจ่าย 3,000 บาท</div>
+      </div>
+      
+      <div style="margin-top:20px">
+        <label>ความเร่งด่วนงานฝาก:</label>
+        <div class="urgency-buttons">
+          <div class="urgency-btn deposit-urgency active" data-urgency="normal">ปกติ</div>
+          <div class="urgency-btn deposit-urgency" data-urgency="fast"><i class="fas fa-bolt"></i> ด่วน (+500฿)</div>
         </div>
       </div>
-
-      <div class="row" style="margin-top:15px">
-        <div>
-          <label for="depositDistance" class="th-text"><i class="fas fa-road"></i> ระยะทาง (กม.)</label>
-          <label for="depositDistance" class="en-text" style="display:none"><i class="fas fa-road"></i> Distance (km)</label>
-          <input id="depositDistance" type="number" placeholder="ระบบจะคำนวณอัตโนมัติ" readonly>
-        </div>
-      </div>
+      <input id="depositDistance" type="number" class="hidden-input" value="0">
     </div>
   </div>
 
   <div class="card">
-    <h3 style="margin-top:0;font-size:17px" id="contact-title">
-        <span class="th-text"><i class="fas fa-user-circle"></i> ข้อมูลผู้ติดต่อ (สำหรับเอกสาร)</span>
-        <span class="en-text" style="display:none"><i class="fas fa-user-circle"></i> Contact Info (For Documents)</span>
-    </h3>
-    
+    <h3 style="margin-top:0;font-size:18px;color:var(--text)">ข้อมูลติดต่อ</h3>
     <div class="row">
-        <div>
-            <label for="senderInfo" class="th-text"><i class="fas fa-user"></i> ผู้ส่ง ชื่อ-เบอร์</label>
-            <label for="senderInfo" class="en-text" style="display:none"><i class="fas fa-user"></i> Sender Name-Tel</label>
-            <input id="senderInfo" type="text" placeholder="ชื่อ และเบอร์โทรผู้ส่ง">
-        </div>
-        <div>
-            <label for="receiverInfo" class="th-text"><i class="fas fa-user-friends"></i> ผู้รับ ชื่อ-เบอร์</label>
-            <label for="receiverInfo" class="en-text" style="display:none"><i class="fas fa-user-friends"></i> Receiver Name-Tel</label>
-            <input id="receiverInfo" type="text" placeholder="ชื่อ และเบอร์โทรผู้รับ">
-        </div>
-    </div>
-    
-    <div style="margin-top:12px">
-        <label for="jobDescription" class="th-text"><i class="fas fa-clipboard-list"></i> รายละเอียดงาน (สำหรับใบรับสินค้า)</label>
-        <label for="jobDescription" class="en-text" style="display:none"><i class="fas fa-clipboard-list"></i> Job Description (For Goods Receipt)</label>
-        <textarea id="jobDescription" rows="2" placeholder="รายละเอียดงาน (ถ้ามี)"></textarea>
-    </div>
-    
-    <div style="margin-top:12px">
-        <label for="note" class="th-text"><i class="fas fa-sticky-note"></i> หมายเหตุ (ไม่บังคับ)</label>
-        <label for="note" class="en-text" style="display:none"><i class="fas fa-sticky-note"></i> Notes (Optional)</label>
-        <textarea id="note" rows="2" placeholder="หมายเหตุ (ถ้ามี)"></textarea>
+      <div><label>ชื่อลูกค้า *</label><input id="customerName" type="text"></div>
+      <div><label>เบอร์โทร *</label><input id="phoneNumber" type="tel" maxlength="10"></div>
     </div>
   </div>
 
   <div class="card">
-    <h2 style="margin-top:0;font-size:18px" id="calculation-title">
-      <span class="th-text"><i class="fas fa-calculator"></i> คำนวณราคา</span>
-      <span class="en-text" style="display:none"><i class="fas fa-calculator"></i> Calculate Price</span>
-    </h2>
-
-    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
-      <button id="calc" class="btn btn-main th-text"><i class="fas fa-calculator"></i> คำนวณราคา</button>
-      <button id="calc" class="btn btn-main en-text" style="display:none"><i class="fas fa-calculator"></i> Calculate Price</button>
-      <button id="clearForm" class="btn btn-clear th-text"><i class="fas fa-trash-alt"></i> ล้างทั้งหมด</button>
-      <button id="clearForm" class="btn btn-clear en-text" style="display:none"><i class="fas fa-trash-alt"></i> Clear All</button>
-    </div>
-
-    <div class="price-adjust-section">
-        <h4 style="margin-top:0; font-size:15px;">
-            <span class="th-text"><i class="fas fa-sliders-h"></i> ปรับราคาด้วยตนเอง</span>
-            <span class="en-text" style="display:none"><i class="fas fa-sliders-h"></i> Manual Price Adjustment</span>
-        </h4>
-        <div class="row">
-            <div>
-                <label for="priceIncrease" class="th-text"><i class="fas fa-arrow-up"></i> เพิ่มราคา (ไม่ลง PDF)</label>
-                <label for="priceIncrease" class="en-text" style="display:none"><i class="fas fa-arrow-up"></i> Increase Price (No PDF)</label>
-                <input id="priceIncrease" type="number" placeholder="0" value="0">
-            </div>
-            <div>
-                <label for="priceDiscount" class="th-text"><i class="fas fa-arrow-down"></i> ลดราคา (ลง PDF เป็นส่วนลด)</label>
-                <label for="priceDiscount" class="en-text" style="display:none"><i class="fas fa-arrow-down"></i> Discount Price (As Discount in PDF)</label>
-                <input id="priceDiscount" type="number" placeholder="0" value="0">
-            </div>
-        </div>
-        <button id="adjustPriceBtn" class="btn btn-pdf th-text" style="margin-top:12px; width:100%;">
-            <i class="fas fa-adjust"></i> ปรับราคา
-        </button>
-        <button id="adjustPriceBtn" class="btn btn-pdf en-text" style="margin-top:12px; width:100%; display:none;">
-            <i class="fas fa-adjust"></i> Adjust Price
-        </button>
+    <h2 style="margin-top:0;font-size:18px;color:var(--text)">สรุปรายการ</h2>
+    <div style="margin-top:15px;display:flex;gap:12px">
+      <button id="calc" class="btn btn-main" style="flex:2"><i class="fas fa-paper-plane"></i> ยืนยัน / ส่งข้อมูล</button>
+      <button id="clearForm" class="btn btn-clear" style="flex:1">ล้าง</button>
     </div>
     
-    <div id="output" class="result" style="display:none">
-      <div style="text-align:center;margin-bottom:15px">
-        <div class="small th-text" style="font-size:14px;color:var(--muted)">สรุปผลการคำนวณ</div>
-        <div class="small en-text" style="display:none;font-size:14px;color:var(--muted)">Calculation Summary</div>
+    <div id="output" class="result" style="display:none; margin-top:20px;">
+      <div style="text-align:center">
+        <div class="small">ราคาประเมิน</div>
+        <div id="outPrice" class="big">0 บาท</div>
+        <div id="outType" style="font-weight:600;margin-top:5px">-</div>
       </div>
-      
-      <div class="row">
-        <div>
-          <div class="small th-text">ประเภท</div>
-          <div class="small en-text" style="display:none">Service Type</div>
-          <div id="outType" class="muted" style="font-size:14px;font-weight:600">-</div>
-        </div>
-        <div>
-          <div class="small th-text">ระยะทาง</div>
-          <div class="small en-text" style="display:none">Distance</div>
-          <div id="outDist" class="big">0 กม.</div>
-        </div>
+      <div style="margin-top:15px;padding:10px;background:#fff;border-radius:8px;font-size:13px">
+        <i class="fas fa-info-circle"></i> ข้อมูลนี้จะถูกส่งไปยังเจ้าหน้าที่เพื่อยืนยันคิวงาน
       </div>
-      
-      <div class="row" style="margin-top:10px">
-        <div>
-          <div class="small th-text">ค่าขนส่งรวม</div>
-          <div class="small en-text" style="display:none">Total Transport Cost</div>
-          <div id="outPrice" class="big">0 บาท</div>
-        </div>
-        <div>
-          <div class="small th-text">มัดจำ</div>
-          <div class="small en-text" style="display:none">Deposit</div>
-          <div id="outDeposit" class="big">0 บาท</div>
-        </div>
-      </div>
-      
-      <div id="outAdjustment" class="small" style="margin-top:8px; font-weight:bold; display:none;">
-            <span class="th-text">ยอดปรับปรุง: </span><span id="adjustmentValue">0</span><span class="th-text"> บาท</span>
-            <span class="en-text" style="display:none">Adjustment: </span><span id="adjustmentValue">0</span><span class="en-text" style="display:none"> THB</span>
-      </div>
-
-      <div style="margin-top:15px;padding:10px;background:linear-gradient(135deg, #f0f8ff 0%, #e6f2ff 100%);border-radius:8px;border:2px solid #cce5ff;">
-        <div class="small" style="font-weight:bold;margin-bottom:6px;color:var(--info)" class="th-text"><i class="fas fa-file-invoice-dollar"></i> ยอดคงเหลือที่ต้องชำระ:</div>
-        <div class="small" style="font-weight:bold;margin-bottom:6px;display:none;color:var(--info)" class="en-text"><i class="fas fa-file-invoice-dollar"></i> Remaining Balance:</div>
-        <div id="outRemain" class="big" style="color:var(--info)">0 บาท</div>
-      </div>
-
-      <div style="margin-top:15px;padding:12px;background:#f8f9fa;border-radius:8px;">
-        <div class="small" style="font-weight:bold;margin-bottom:6px;color:var(--text)" class="th-text"><i class="fas fa-list-alt"></i> สรุปการคำนวณ:</div>
-        <div class="small" style="font-weight:bold;margin-bottom:6px;display:none;color:var(--text)" class="en-text"><i class="fas fa-list-alt"></i> Calculation Summary:</div>
-        <div class="note" id="calculationSummary" style="font-size:12px;line-height:1.5">-</div>
-      </div>
-      
-      <div style="margin-top:12px;padding:10px;background:#fff;border-radius:8px;border:2px solid #e9ecef;">
-          <div class="note" id="outContactSummary" style="font-size:12px; color:var(--text)">-</div>
-      </div>
-
-      <div style="display:flex;gap:8px;margin-top:15px;flex-wrap:wrap">
-        <button id="pdfBtn" class="btn btn-pdf th-text" style="font-size:14px; flex:1"><i class="fas fa-file-pdf"></i> สร้างใบเสนอราคา</button>
-        <button id="pdfBtn" class="btn btn-pdf en-text" style="display:none;font-size:14px; flex:1"><i class="fas fa-file-pdf"></i> Generate Quotation</button>
-        
-        <button id="receiptBtn" class="btn btn-pdf th-text" style="font-size:14px; flex:1; background:var(--hire-color);">
-            <i class="fas fa-receipt"></i> สร้างใบรับสินค้า
-        </button>
-        <button id="receiptBtn" class="btn btn-pdf en-text" style="display:none;font-size:14px; flex:1; background:var(--hire-color);">
-            <i class="fas fa-receipt"></i> Generate Goods Receipt
-        </button>
-        
-        <button id="copySpecialTextBtn" class="btn btn-main th-text" style="font-size:14px; flex:1; background:#4CAF50;">
-          <i class="fas fa-copy"></i> คัดลอกข้อความพิเศษ
-        </button>
-        <button id="copySpecialTextBtn" class="btn btn-main en-text" style="display:none;font-size:14px; flex:1; background:#4CAF50;">
-          <i class="fas fa-copy"></i> Copy Special Text
-        </button>
-      </div>
+      <div id="outContactSummary" style="display:none"></div>
     </div>
   </div>
 
   <footer class="footer-version">
-    <span class="th-text">ทรัพย์สินขนส่ง • โทร: 096-410-4396 • เวอร์ชั่น: 2.0</span>
-    <span class="en-text" style="display:none">Sap-Sin Transport • Tel: 096-410-4396 • Version: 2.0</span>
+    <div class="card" style="text-align:center">
+      <h3 style="margin-top:0">SST Transport</h3>
+      <p>🚚 ขนส่งทั่วประเทศ เน้นภาคใต้<br>📞 096-410-4396 | LINE 24 ชม.</p>
+    </div>
   </footer>
+
+</div>
+
+<div class="floating-contact">
+  <a href="tel:0964104396" class="floating-btn floating-phone">📞 โทรทันที</a>
+  <a href="https://line.me/R/ti/p/@map2750y" target="_blank" class="floating-btn floating-line">💬 LINE ติดต่อ</a>
+  <a href="https://www.facebook.com/share/1H6PJ86q3N/" target="_blank" class="floating-btn floating-facebook">📘 Facebook เพจ</a>
 </div>
 
 <script>
-/* ================= Configuration & Utilities ================= */
+/* ===== CONFIG & STATE ===== */
 const CONFIG = {
-  NOMINATIM_URL: 'https://nominatim.openstreetmap.org/search',
-  NOMINATIM_REVERSE: 'https://nominatim.openstreetmap.org/reverse',
-  OSRM_URL: 'https://router.project-osrm.org/route/v1/driving',
-  SUGGESTION_CACHE_KEY: 'ts_v3_suggestion_cache_v2',
-  FORM_DATA_KEY: 'transportFormDataV20' // Updated version for new fields
+  NOMINATIM: 'https://nominatim.openstreetmap.org/search',
+  OSRM: 'https://router.project-osrm.org/route/v1/driving'
+};
+const PRICES = {
+  hire: { base:1000, km:10, help:150, porter:300, fast:1500 },
+  pet: { small:{b:1500,k:3}, lCat:{b:1800,k:3}, lDog:{b:1000,k:8}, cage:500, fast:500 },
+  motor: { small:{b:1000,k:3}, med:{b:1500,k:3}, big:{b:2000,k:3}, fast:500 },
+  general: { flat:3000, fast:500 }
 };
 
-// สูตรราคาใหม่ตาม requirements
-const NEW_PRICE_CONFIG = {
-  hire: {
-    base: 1000,
-    perKm: 10,
-    extras: {
-      driverHelp: 150,
-      extraPorter: 300
-    },
-    urgency: {
-      normal: { multiplier: 0 },
-      fast: { multiplier: 1500 }
-    }
-  },
-  pet: {
-    small: { base: 1500, perKm: 3 },      // หมาเล็ก/แมวเล็ก
-    largeCat: { base: 1800, perKm: 3 },   // แมวใหญ่
-    largeDog: { base: 1000, perKm: 8 },   // หมาใหญ่
-    cageService: 500
-  },
-  motorcycle: {
-    small: { base: 1000, perKm: 3 },      // 80-150cc
-    medium: { base: 1500, perKm: 3 },     // 160-400cc
-    big: { base: 2000, perKm: 3 }         // 500-1000cc
-  },
-  depositUrgency: {
-    normal: { multiplier: 0 },
-    fast: { multiplier: 500 }
-  }
-};
-
-let currentLanguage = 'th';
-let currentJobType = 'hire';
 let startLocation = null;
 let endLocation = null;
 let calculatedDistance = 0;
+let map, routeLayer, markers = [];
 
-// Global result object for PDF and Special Text (updated structure)
-window._res = null; 
-
-function qs(id){ return document.getElementById(id) }
-function speakNotification(msg){
+/* ===== UTILS ===== */
+function qs(id){ return document.getElementById(id); }
+function speak(msg){
   if('speechSynthesis' in window){
-    try {
-      window.speechSynthesis.cancel();
-      const s = new SpeechSynthesisUtterance(msg);
-      s.lang = 'th-TH'; s.rate = 0.9; s.pitch = 1.4; s.volume = 1.0; // Higher pitch for female child-like voice
-      
-      // Try to get a female voice if available
-      const voices = window.speechSynthesis.getVoices();
-      const femaleVoice = voices.find(voice => 
-        voice.lang.includes('th') && 
-        (voice.name.includes('female') || voice.name.includes('child') || voice.name.includes('girl'))
-      );
-      
-      if (femaleVoice) {
-        s.voice = femaleVoice;
-      }
-      
-      window.speechSynthesis.speak(s);
-    } catch(e){ console.warn('TTS failed', e) }
+    window.speechSynthesis.cancel();
+    const s = new SpeechSynthesisUtterance(msg);
+    s.lang = 'th-TH'; s.rate = 1.3;
+    window.speechSynthesis.speak(s);
   }
 }
-function debounce(fn, delay){ let t; return (...args)=>{ clearTimeout(t); t=setTimeout(()=>fn(...args), delay); } }
-async function fetchWithTimeout(url, opts = {}) {
-  const { timeout = 8000 } = opts;
-  const ctrl = new AbortController(); const id = setTimeout(()=>ctrl.abort(), timeout);
-  try { const res = await fetch(url, { ...opts, signal: ctrl.signal }); clearTimeout(id); return res; }
-  catch(e){ clearTimeout(id); throw e; }
-}
-async function withBackoff(fn, tries = 3, delay = 400){
-  let err;
-  for(let i=0;i<tries;i++){
-    try{ return await fn(); } catch(e){ err = e; await new Promise(r=>setTimeout(r, delay*(i+1))); }
-  }
-  throw err;
+function debounce(fn,d){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a),d) } }
+function roundUp(num){ return Math.ceil(num/100)*100; }
+
+/* ===== MAP FUNCTIONS (Leaflet) ===== */
+function initMap(){
+  if(map) return;
+  map = L.map('map').setView([13.7563, 100.5018], 6);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap'
+  }).addTo(map);
 }
 
-/* ================= Language System ================= */
-function changeLanguage(lang, skipSave = false) {
-  currentLanguage = lang;
+function drawRoute(geometry, start, end){
+  qs('mapCard').style.display = 'block';
+  if(!map) initMap();
+  setTimeout(()=> map.invalidateSize(), 100);
+
+  // Clear old layers
+  if(routeLayer) map.removeLayer(routeLayer);
+  markers.forEach(m => map.removeLayer(m));
+  markers = [];
+
+  // Draw Line (ใช้ GeoJSON เส้นโค้งตามถนน)
+  routeLayer = L.geoJSON(geometry, {
+    style: { color: '#1E88E5', weight: 5, opacity: 0.8 }
+  }).addTo(map);
+
+  // Add Markers
+  const iconS = L.divIcon({html:'<i class="fas fa-map-marker-alt" style="color:#28a745;font-size:26px;"></i>', className:'my-icon', iconSize:[26,26], iconAnchor:[13,26]});
+  const iconE = L.divIcon({html:'<i class="fas fa-flag-checkered" style="color:#dc3545;font-size:26px;"></i>', className:'my-icon', iconSize:[26,26], iconAnchor:[2,26]});
   
-  document.querySelectorAll('.th-text').forEach(el => {
-    el.style.display = lang === 'th' ? 'inline' : 'none';
-  });
-  document.querySelectorAll('.en-text').forEach(el => {
-    el.style.display = lang === 'en' ? 'inline' : 'none';
-  });
-  
-  document.querySelectorAll('.lang-btn').forEach(btn => {
-    btn.classList.remove('active');
-  });
-  if (lang === 'th') {
-    qs('langThai').classList.add('active');
-  } else {
-    qs('langEng').classList.add('active');
-  }
-  
-  if (!skipSave) {
-    localStorage.setItem('transport_language', lang);
-  }
+  markers.push(L.marker([start.lat, start.lon], {icon:iconS}).addTo(map).bindPopup('ต้นทาง: '+start.name));
+  markers.push(L.marker([end.lat, end.lon], {icon:iconE}).addTo(map).bindPopup('ปลายทาง: '+end.name));
+
+  map.fitBounds(routeLayer.getBounds(), {padding:[40,40]});
 }
 
-/* ================= ฟังก์ชันปัดเศษเป็นหลักร้อย ================= */
-function roundUpToHundred(amount) {
-  const remainder = amount % 100;
-  if (remainder === 0) return amount;
-  
-  if (remainder < 50) {
-    return amount - remainder;
-  } else {
-    return amount + (100 - remainder);
-  }
-}
-
-/* ================= ระบบคำนวณระยะทาง GPS ================= */
-function updateClearButtons(){ 
-  qs('clearStart').style.display = qs('startInput').value ? 'block' : 'none'; 
-  qs('clearEnd').style.display = qs('endInput').value ? 'block' : 'none'; 
-}
-
-/* ================= Search (Nominatim) ================= */
-function loadSuggestionCache(){ 
-  try{ return JSON.parse(localStorage.getItem(CONFIG.SUGGESTION_CACHE_KEY) || '{}') } 
-  catch(e){ return {} } 
-}
-
-function saveSuggestionCache(c){ 
-  try{ localStorage.setItem(CONFIG.SUGGESTION_CACHE_KEY, JSON.stringify(c)) } 
-  catch(e){ console.warn('save cache err', e) } 
-}
-
-function extractDistrictProvince(fullAddress, includeZip = false) {
-    if (!fullAddress) return '';
-    
-    const parts = fullAddress.split(',');
-    const filteredParts = parts.map(part => part.trim()).filter(part => part !== '');
-    
-    // Reverse the parts to easily find Thai-specific location parts
-    const reversed = filteredParts.slice().reverse();
-    
-    let district = '';
-    let province = '';
-    let zip = '';
-    
-    // Heuristic search for Thai address format (e.g. 50130, Chiang Mai, Thailand)
-    for (let i = 0; i < reversed.length; i++) {
-        const part = reversed[i];
-        
-        // 1. Skip 'Thailand'
-        if (part.toLowerCase() === 'ประเทศไทย' || part.toLowerCase() === 'thailand') {
-            continue;
-        }
-        
-        // 2. Check for ZIP code (5 digits, mostly)
-        if (!isNaN(parseInt(part)) && part.length === 5 && !zip) {
-            zip = part;
-            continue;
-        }
-
-        // 3. Assume the next part is Province (if it's two words or less)
-        if (!province) {
-            province = part;
-            continue;
-        }
-        
-        // 4. Assume the next part is District/Subdistrict
-        if (!district) {
-            district = part;
-            break; 
-        }
-    }
-
-    let result = '';
-    if (district) {
-        result += district;
-    }
-    if (province && province !== district) {
-        if (result) result += ', ';
-        result += province;
-    }
-    
-    if (includeZip && zip) {
-        if (result) result += ' ';
-        result += zip;
-    }
-    
-    if (!result && fullAddress) {
-        // Fallback for non-Thai results or complex addresses, use the last two
-        return filteredParts.slice(-2).join(', ');
-    }
-    
-    return result.trim();
-}
-
-async function searchLocation(query, type){
-  if(!query || query.length < 3) return;
-  const cache = loadSuggestionCache(); 
-  const key = query.trim().toLowerCase();
-  if(cache[key]){ 
-    showSuggestions(cache[key], type); 
-    return; 
-  }
-  
-  const url = `${CONFIG.NOMINATIM_URL}?format=json&limit=6&accept-language=th&q=${encodeURIComponent(query + ', ประเทศไทย')}`;
-  
+/* ===== LOCATION SEARCH ===== */
+async function searchLocation(q, type){
+  if(q.length < 3) return;
   try{
-    const resp = await withBackoff(()=>fetchWithTimeout(url, { 
-      headers: { 'Referer': location.origin } 
-    }), 3, 500);
+    const res = await fetch(`${CONFIG.NOMINATIM}?format=json&limit=5&accept-language=th&q=${encodeURIComponent(q+', ประเทศไทย')}`);
+    const data = await res.json();
     
-    if(!resp.ok) throw new Error('search failed');
-    const data = await resp.json();
-    cache[key] = data; 
-    saveSuggestionCache(cache);
-    showSuggestions(data, type);
-  }catch(err){
-    console.error('searchLocation error', err);
-    showSuggestions([], type, currentLanguage === 'th' ? 'เกิดข้อผิดพลาดขณะค้นหา' : 'Error while searching');
-  }
+    const div = qs(type+'Suggestions');
+    div.innerHTML = '';
+    div.style.display = data.length ? 'block' : 'none';
+
+    data.forEach(item => {
+      const d = document.createElement('div');
+      d.className = 'suggestion-item';
+      let name = item.display_name.split(',').slice(0,3).join(', '); // ตัดคำให้สั้นลง
+      d.textContent = name;
+      d.onclick = () => {
+        qs(type+'Input').value = name;
+        const loc = { name:name, lat:parseFloat(item.lat), lon:parseFloat(item.lon) };
+        if(type==='start') startLocation = loc; else endLocation = loc;
+        div.style.display='none';
+        updateClearBtns();
+      };
+      div.appendChild(d);
+    });
+  }catch(e){ console.error(e); }
 }
 
-function showSuggestions(results, type, errorMsg){
-  const suggestionsDiv = qs(type + 'Suggestions');
-  suggestionsDiv.innerHTML = ''; 
-  suggestionsDiv.style.display='block';
-  
-  if(errorMsg){ 
-    suggestionsDiv.innerHTML = `<div class="suggestion-item">${errorMsg}</div>`; 
-    return; 
-  }
-  
-  if(!results || results.length === 0){ 
-    suggestionsDiv.innerHTML = `<div class="suggestion-item">${currentLanguage === 'th' ? 'ไม่พบสถานที่' : 'No locations found'}</div>`; 
-    return; 
-  }
-  
-  results.forEach(result => {
-    const shortAddress = extractDistrictProvince(result.display_name, true);
-    const addressWithoutZip = extractDistrictProvince(result.display_name, false);
-    
-    const div = document.createElement('div'); 
-    div.className='suggestion-item'; 
-    div.textContent = shortAddress;
-    
-    div.onclick = () => { 
-      qs(type+'Input').value = shortAddress;
-      
-      if(type === 'start') {
-        startLocation = { 
-          name: shortAddress, 
-          nameWithoutZip: addressWithoutZip,
-          lat: parseFloat(result.lat), 
-          lon: parseFloat(result.lon) 
-        };
-      } else {
-        endLocation = { 
-          name: shortAddress, 
-          nameWithoutZip: addressWithoutZip,
-          lat: parseFloat(result.lat), 
-          lon: parseFloat(result.lon) 
-        };
-      }
-      
-      suggestionsDiv.style.display='none'; 
-      updateClearButtons();
-      saveFormData();
-    };
-    
-    suggestionsDiv.appendChild(div);
-  });
-}
-
-/* ================= Calculate Distance (OSRM + Haversine) ================= */
-async function calculateDistance(){
-  if(!startLocation || !endLocation){ 
-    alert(currentLanguage === 'th' ? 'กรุณาเลือกทั้งต้นทางและปลายทาง' : 'Please select both origin and destination'); 
-    return; 
-  }
-  
+/* ===== CALCULATE DISTANCE (OSRM) ===== */
+qs('calcAutoDistance').addEventListener('click', async () => {
+  if(!startLocation || !endLocation) return alert('กรุณาระบุต้นทางและปลายทาง');
   qs('distanceLoading').style.display='block';
-  
-  try{
-    const url = `${CONFIG.OSRM_URL}/${startLocation.lon},${startLocation.lat};${endLocation.lon},${endLocation.lat}?overview=false`;
-    const resp = await fetchWithTimeout(url, { timeout: 8000 });
-    
-    if(!resp.ok) throw new Error('OSRM status ' + resp.status);
-    const data = await resp.json();
-    
-    if(data.code !== 'Ok' || !data.routes || !data.routes.length) throw new Error('No route');
+
+  try {
+    // ขอพิกัดเส้นทางด้วย overview=full และ geometries=geojson
+    const url = `${CONFIG.OSRM}/${startLocation.lon},${startLocation.lat};${endLocation.lon},${endLocation.lat}?overview=full&geometries=geojson`;
+    const res = await fetch(url);
+    const data = await res.json();
+
+    if(data.code !== 'Ok') throw new Error('No Route');
     
     const route = data.routes[0];
-    const distanceKm = +(route.distance/1000).toFixed(1);
-    
-    showDistanceResult(distanceKm);
-  }catch(err){
-    console.warn('OSRM failed -> Haversine', err);
-    calculateDistanceHaversine();
-  }finally{ 
-    qs('distanceLoading').style.display='none' 
-  }
-}
+    const distKm = (route.distance/1000).toFixed(1);
 
-function calculateDistanceHaversine(){
-  if(!startLocation || !endLocation) return;
-  
-  const R = 6371;
-  const dLat = (endLocation.lat - startLocation.lat) * Math.PI / 180;
-  const dLon = (endLocation.lon - startLocation.lon) * Math.PI / 180;
-  const a = Math.sin(dLat/2) * Math.sin(dLat/2) + 
-            Math.cos(startLocation.lat * Math.PI / 180) * Math.cos(endLocation.lat * Math.PI / 180) * Math.sin(dLon/2) * Math.sin(dLon/2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-  const distance = R * c;
-  const roadDistance = Math.round(distance * 1.38);
-  
-  showDistanceResult(roadDistance);
-}
-
-function showDistanceResult(distance){
-  calculatedDistance = parseFloat(distance);
-  
-  qs('calculatedDistance').textContent = calculatedDistance.toLocaleString();
-  qs('distanceResult').style.display = 'block';
-  
-  // AUTO-USE CALCULATED DISTANCE
-  useCalculatedDistance();
-  
-  speakNotification(currentLanguage === 'th' 
-    ? `คำนวณระยะทางเสร็จสิ้น ${calculatedDistance} กิโลเมตรค่ะ` 
-    : `Distance calculated: ${calculatedDistance} kilometers`);
-}
-
-function useCalculatedDistance(){
-  if(!calculatedDistance){ 
-    return; 
-  }
-  
-  // Fill distance into both job type fields (read-only)
-  qs('hireDistance').value = calculatedDistance;
-  qs('depositDistance').value = calculatedDistance;
-}
-
-/* ================= ระบบคำนวณราคาใหม่ ================= */
-function calculateHirePriceNew(distance, options = {}) {
-  let price = NEW_PRICE_CONFIG.hire.base + (distance * NEW_PRICE_CONFIG.hire.perKm);
-  
-  // เพิ่มค่าบริการเสริม
-  if (options.driverHelp) {
-    price += NEW_PRICE_CONFIG.hire.extras.driverHelp;
-  }
-  if (options.extraPorter) {
-    price += NEW_PRICE_CONFIG.hire.extras.extraPorter;
-  }
-  
-  // เพิ่มค่าความเร่งด่วน
-  const urgencyElement = document.querySelector('#hireOptions .urgency-buttons .urgency-btn.active');
-  const urgency = urgencyElement ? urgencyElement.getAttribute('data-urgency') : 'normal';
-  price += NEW_PRICE_CONFIG.hire.urgency[urgency].multiplier;
-  
-  // ปัดเศษเป็นหลักร้อย
-  price = roundUpToHundred(price);
-  
-  return price;
-}
-
-function calculateDepositPriceNew(distance, depositType, options = {}) {
-  let price = 0;
-  
-  if (depositType === 'pet') {
-    const petSize = options.petSize || 'small';
-    const config = NEW_PRICE_CONFIG.pet[petSize];
-    price = config.base + (distance * config.perKm);
+    calculatedDistance = parseFloat(distKm);
+    qs('calculatedDistance').textContent = distKm;
+    qs('hireDistance').value = distKm;
+    qs('depositDistance').value = distKm;
+    qs('distanceResult').style.display='block';
     
-    // เพิ่มค่ากรง (เฉพาะสัตว์เลี้ยง)
-    if (options.cageService) {
-      price += NEW_PRICE_CONFIG.pet.cageService;
-    }
-    
-    // เพิ่มค่าความเร่งด่วนสำหรับสัตว์เลี้ยง
-    const urgencyElement = document.querySelector('#petOptions .urgency-buttons .urgency-btn.active');
-    const urgency = urgencyElement ? urgencyElement.getAttribute('data-urgency') : 'normal';
-    price += NEW_PRICE_CONFIG.depositUrgency[urgency].multiplier;
-    
-  } else if (depositType === 'motorcycle') {
-    const motorClass = options.motorClass || 'small';
-    const config = NEW_PRICE_CONFIG.motorcycle[motorClass];
-    price = config.base + (distance * config.perKm);
-    
-    // เพิ่มค่าความเร่งด่วนสำหรับมอเตอร์ไซค์
-    const urgencyElement = document.querySelector('#motorOptions .urgency-buttons .urgency-btn.active');
-    const urgency = urgencyElement ? urgencyElement.getAttribute('data-urgency') : 'normal';
-    price += NEW_PRICE_CONFIG.depositUrgency[urgency].multiplier;
-  } else if (depositType === 'general') {
-    // งานฝากสินค้าทั่วไป - ใช้ราคาที่กรอกเอง
-    price = parseFloat(qs('generalPrice').value) || 0;
-    
-    // เพิ่มค่าความเร่งด่วนสำหรับสินค้าทั่วไป
-    const urgencyElement = document.querySelector('#generalOptions .urgency-buttons .urgency-btn.active');
-    const urgency = urgencyElement ? urgencyElement.getAttribute('data-urgency') : 'normal';
-    if (urgency === 'fast') {
-      price += NEW_PRICE_CONFIG.depositUrgency.fast.multiplier;
-    }
-  }
-  
-  // ปัดเศษเป็นหลักร้อย (ยกเว้นสินค้าทั่วไปที่กรอกเอง)
-  if (depositType !== 'general') {
-    price = roundUpToHundred(price);
-  }
-  
-  return price;
-}
-
-/* ================= ฟังก์ชันคำนวณมัดจำ (ใหม่: อ่านจาก input ด้วยมือ) ================= */
-function calculateDepositAmount(serviceType) {
-  if (serviceType === 'hire') {
-    // งานเหมา - อ่านจาก input มัดจำ
-    return parseFloat(qs('hireDeposit').value) || 1000;
-  } else if (serviceType === 'deposit') {
-    const depositType = document.querySelector('input[name="depositType"]:checked')?.value || 'pet';
-    
-    if (depositType === 'pet') {
-      // งานฝากสัตว์เลี้ยง - อ่านจาก input มัดจำ
-      return parseFloat(qs('petDeposit').value) || 500;
-    } else if (depositType === 'motorcycle') {
-      // งานฝากมอเตอร์ไซค์ - อ่านจาก input มัดจำ
-      return parseFloat(qs('motorDeposit').value) || 500;
-    } else if (depositType === 'general') {
-      // งานฝากสินค้าทั่วไป - อ่านจาก input มัดจำ
-      return parseFloat(qs('generalDeposit').value) || 500;
-    }
-  }
-  
-  return 0;
-}
-
-/* ================= Form Management ================= */
-function saveFormData() {
-  try {
-    const formData = {
-      language: currentLanguage,
-      jobType: currentJobType,
-      hireDistance: qs('hireDistance').value,
-      depositDistance: qs('depositDistance').value,
-      jobDescription: qs('jobDescription').value,
-      note: qs('note').value,
-      urgency: document.querySelector('#hireOptions .urgency-buttons .urgency-btn.active')?.getAttribute('data-urgency') || 'normal',
-      depositType: document.querySelector('input[name="depositType"]:checked')?.value || 'pet',
-      petSize: document.querySelector('input[name="petSize"]:checked')?.value || 'small',
-      motorClass: document.querySelector('input[name="motorClass"]:checked')?.value || 'small',
-      driverHelp: qs('driverHelp').checked,
-      extraPorter: qs('extraPorter').checked,
-      cageService: qs('cageService').checked,
-      startInput: qs('startInput').value,
-      endInput: qs('endInput').value,
-      
-      senderInfo: qs('senderInfo').value, 
-      receiverInfo: qs('receiverInfo').value, 
-      priceIncrease: qs('priceIncrease').value, 
-      priceDiscount: qs('priceDiscount').value,
-      
-      // Manual deposit inputs
-      hireDeposit: qs('hireDeposit').value,
-      petDeposit: qs('petDeposit').value,
-      motorDeposit: qs('motorDeposit').value,
-      generalPrice: qs('generalPrice').value,
-      generalDeposit: qs('generalDeposit').value
-    };
-    
-    localStorage.setItem(CONFIG.FORM_DATA_KEY, JSON.stringify(formData));
+    drawRoute(route.geometry, startLocation, endLocation);
+    speak('ระยะทาง ' + distKm + ' กิโลเมตร');
   } catch(e) {
-    console.warn('saveFormData error', e);
+    console.error(e);
+    alert('ไม่สามารถคำนวณเส้นทางได้ กรุณาลองใหม่');
+  } finally {
+    qs('distanceLoading').style.display='none';
   }
-}
+});
 
-function loadFormData() {
-  try {
-    const formData = JSON.parse(localStorage.getItem(CONFIG.FORM_DATA_KEY) || '{}');
-    
-    if (Object.keys(formData).length > 0) {
-      // Load language
-      if (formData.language) {
-        changeLanguage(formData.language, true); // Skip save when loading
-      }
-      
-      // Load job type
-      if (formData.jobType) {
-        switchJobType(formData.jobType);
-      }
-      
-      // Load form data
-      qs('hireDistance').value = formData.hireDistance || '';
-      qs('depositDistance').value = formData.depositDistance || '';
-      qs('jobDescription').value = formData.jobDescription || '';
-      qs('note').value = formData.note || '';
-      qs('startInput').value = formData.startInput || '';
-      qs('endInput').value = formData.endInput || '';
-      
-      // Load new fields
-      qs('senderInfo').value = formData.senderInfo || '';
-      qs('receiverInfo').value = formData.receiverInfo || '';
-      qs('priceIncrease').value = formData.priceIncrease || '0';
-      qs('priceDiscount').value = formData.priceDiscount || '0';
-      
-      // Load manual deposit inputs
-      qs('hireDeposit').value = formData.hireDeposit || '1000';
-      qs('petDeposit').value = formData.petDeposit || '500';
-      qs('motorDeposit').value = formData.motorDeposit || '500';
-      qs('generalPrice').value = formData.generalPrice || '0';
-      qs('generalDeposit').value = formData.generalDeposit || '500';
-      
-      // Update clear buttons
-      updateClearButtons();
-      
-      // Load urgency for hire
-      if (formData.urgency) {
-        const urgencyBtn = document.querySelector(`#hireOptions .urgency-btn[data-urgency="${formData.urgency}"]`);
-        if (urgencyBtn) {
-          document.querySelectorAll('#hireOptions .urgency-btn').forEach(btn => btn.classList.remove('active'));
-          urgencyBtn.classList.add('active');
-        }
-      }
-      
-      // Load deposit options
-      if (formData.depositType) {
-        const depositTypeRadio = document.querySelector(`input[name="depositType"][value="${formData.depositType}"]`);
-        if (depositTypeRadio) {
-          depositTypeRadio.checked = true;
-          updateDepositOptions();
-        }
-      }
-      
-      if (formData.petSize) {
-        const petSizeRadio = document.querySelector(`input[name="petSize"][value="${formData.petSize}"]`);
-        if (petSizeRadio) petSizeRadio.checked = true;
-      }
-      
-      if (formData.motorClass) {
-        const motorClassRadio = document.querySelector(`input[name="motorClass"][value="${formData.motorClass}"]`);
-        if (motorClassRadio) motorClassRadio.checked = true;
-      }
-      
-      // Load extra services
-      if (formData.driverHelp !== undefined) {
-        qs('driverHelp').checked = formData.driverHelp;
-      }
-      
-      if (formData.extraPorter !== undefined) {
-        qs('extraPorter').checked = formData.extraPorter;
-      }
-      
-      if (formData.cageService !== undefined) {
-        qs('cageService').checked = formData.cageService;
-      }
-      
-      // Load urgency for deposit (pet options first)
-      const depositUrgencyKey = formData.depositType === 'motorcycle' ? '#motorOptions' : 
-                                (formData.depositType === 'general' ? '#generalOptions' : '#petOptions');
-      const depositUrgency = formData.depositUrgency || 'normal';
-      
-      const depositUrgencyBtn = document.querySelector(`${depositUrgencyKey} .urgency-btn[data-urgency="${depositUrgency}"]`);
-      if (depositUrgencyBtn) {
-        document.querySelectorAll(`${depositUrgencyKey} .urgency-btn`).forEach(btn => btn.classList.remove('active'));
-        depositUrgencyBtn.classList.add('active');
-      }
-    }
-  } catch(e) {
-    console.warn('loadFormData error', e);
-  }
-}
+/* ===== CALCULATE PRICE & SEND ===== */
+qs('calc').addEventListener('click', () => {
+  if(!qs('customerName').value || !qs('phoneNumber').value) return alert('กรุณากรอกชื่อและเบอร์โทร');
+  if(!calculatedDistance && !qs('generalDescription').value) return alert('กรุณาคำนวณระยะทางก่อน');
 
-function switchJobType(jobType) {
-  currentJobType = jobType;
-  
-  // Update active buttons
-  document.querySelectorAll('.job-type-btn').forEach(btn => {
-    btn.classList.remove('active');
-  });
-  document.querySelector(`.job-type-btn[data-job="${jobType}"]`).classList.add('active');
-  
-  // Show/hide panels
-  document.querySelectorAll('.job-options-panel').forEach(panel => {
-    panel.classList.remove('active');
-  });
-  
-  if (jobType === 'hire') {
-    qs('hireOptions').classList.add('active');
+  let price = 0, type = '';
+  const job = document.querySelector('.job-type-btn.active').dataset.job;
+  const dist = calculatedDistance;
+
+  // Logic การคำนวณ
+  if(job === 'hire'){
+    price = PRICES.hire.base + (dist * PRICES.hire.km);
+    if(qs('driverHelp').checked) price += PRICES.hire.help;
+    if(qs('extraPorter').checked) price += PRICES.hire.porter;
+    if(document.querySelector('.hire-options .urgency-btn.active[data-urgency="fast"]')) price += PRICES.hire.fast;
+    price = roundUp(price);
+    type = 'งานเหมา';
   } else {
-    qs('depositOptions').classList.add('active');
-  }
-
-  saveFormData();
-}
-
-function updateDepositOptions() {
-  const depositType = document.querySelector('input[name="depositType"]:checked').value;
-  
-  qs('petOptions').style.display = depositType === 'pet' ? 'block' : 'none';
-  qs('motorOptions').style.display = depositType === 'motorcycle' ? 'block' : 'none';
-  qs('generalOptions').style.display = depositType === 'general' ? 'block' : 'none';
-
-  saveFormData();
-}
-
-/* ================= Urgency Button System ================= */
-function initUrgencyButtons() {
-  // Common handler for all urgency buttons
-  const urgencyHandler = function() {
-    const parentPanel = this.closest('.job-options-panel');
-    const selector = parentPanel.id === 'hireOptions' ? '#hireOptions .urgency-btn' : 
-                     (this.closest('#petOptions') ? '#petOptions .urgency-btn' : 
-                     (this.closest('#motorOptions') ? '#motorOptions .urgency-btn' : '#generalOptions .urgency-btn'));
+    const dType = document.querySelector('input[name="depositType"]:checked').value;
+    const isFast = document.querySelector('.deposit-options .urgency-btn.active[data-urgency="fast"]');
     
-    document.querySelectorAll(selector).forEach(b => b.classList.remove('active'));
-    this.classList.add('active');
-    saveFormData();
-  };
-
-  document.querySelectorAll('.urgency-btn').forEach(btn => {
-    btn.addEventListener('click', urgencyHandler);
-  });
-}
-
-/* ================= Validation ================= */
-function validateForm() {
-  const distanceField = currentJobType === 'hire' ? 'hireDistance' : 'depositDistance';
-  const distance = parseFloat(qs(distanceField).value);
-  
-  if (currentJobType === 'deposit') {
-    const depositType = document.querySelector('input[name="depositType"]:checked').value;
-    
-    if (depositType === 'general') {
-      // สำหรับสินค้าทั่วไป ไม่ต้องตรวจสอบระยะทาง (ใช้ราคาที่กรอกเอง)
-      const generalPrice = parseFloat(qs('generalPrice').value) || 0;
-      if (generalPrice <= 0) {
-        alert(currentLanguage === 'th' 
-          ? 'กรุณากรอกราคาขนส่งสำหรับสินค้าทั่วไป'
-          : 'Please enter transport price for general goods');
-        return false;
-      }
+    if(dType === 'pet'){
+      const size = document.querySelector('input[name="petSize"]:checked').value;
+      const p = size==='small'?PRICES.pet.small : (size==='largeCat'?PRICES.pet.lCat : PRICES.pet.lDog);
+      price = p.b + (dist * p.k);
+      if(qs('cageService').checked) price += PRICES.pet.cage;
+      if(isFast) price += PRICES.pet.fast;
+      type = 'ฝากส่งสัตว์เลี้ยง';
+    } else if(dType === 'motorcycle'){
+      const cls = document.querySelector('input[name="motorClass"]:checked').value;
+      const p = cls==='small'?PRICES.motor.small : (cls==='medium'?PRICES.motor.med : PRICES.motor.big);
+      price = p.b + (dist * p.k);
+      if(isFast) price += PRICES.motor.fast;
+      type = 'ฝากส่งมอเตอร์ไซค์';
     } else {
-      // สำหรับงานฝากประเภทอื่น ตรวจสอบระยะทาง
-      if (!distance || distance < 1 || distance > 5000) {
-        alert(currentLanguage === 'th' 
-          ? 'กรุณาคำนวณระยะทางก่อน หรือระบบยังไม่ได้คำนวณระยะทาง'
-          : 'Please calculate distance first or distance is not calculated');
-        return false;
-      }
-    }
-  } else {
-    // สำหรับงานเหมา ตรวจสอบระยะทาง
-    if (!distance || distance < 1 || distance > 5000) {
-      alert(currentLanguage === 'th' 
-        ? 'กรุณาคำนวณระยะทางก่อน หรือระบบยังไม่ได้คำนวณระยะทาง'
-        : 'Please calculate distance first or distance is not calculated');
-      return false;
-    }
-  }
-  
-  // Check if start and end locations are selected
-  if (!qs('startInput').value || !qs('endInput').value) {
-    alert(currentLanguage === 'th' 
-      ? 'กรุณาระบุต้นทางและปลายทาง'
-      : 'Please specify origin and destination');
-    return false;
-  }
-  
-  // Check if startLocation/endLocation objects have been populated by Nominatim (needed for ZIP removal logic)
-  if (!startLocation || !endLocation) {
-    alert(currentLanguage === 'th' 
-      ? 'กรุณาเลือกสถานที่จากรายการคำแนะนำเพื่อยืนยันพิกัด'
-      : 'Please select location from suggestions to confirm coordinates');
-    return false;
-  }
-
-  return true;
-}
-
-/* ================= Main Calculate Handler ================= */
-qs('calc').addEventListener('click', calculatePriceHandler);
-
-function calculatePriceHandler() {
-  if (!validateForm()) return;
-
-  const isHire = currentJobType === 'hire';
-  const d = isHire ? +qs('hireDistance').value : +qs('depositDistance').value;
-  const note = qs('note').value.trim();
-  const jobDesc = qs('jobDescription').value.trim();
-
-  // Use the full name including ZIP for internal display/input, but ensure the structure is clear
-  const startLocFull = startLocation.name;
-  const endLocFull = endLocation.name;
-  // Use the clean name without ZIP for special text and explicit documents (as requested)
-  const startLocNoZip = startLocation.nameWithoutZip;
-  const endLocNoZip = endLocation.nameWithoutZip;
-
-  const senderInfo = qs('senderInfo').value.trim();
-  const receiverInfo = qs('receiverInfo').value.trim();
-  const priceIncrease = parseFloat(qs('priceIncrease').value) || 0;
-  const priceDiscount = parseFloat(qs('priceDiscount').value) || 0;
-  
-  let totalPrice = 0, typeTxt = '';
-  let calculationDetails = [];
-  
-  if (isHire) {
-    const driverHelp = qs('driverHelp').checked;
-    const extraPorter = qs('extraPorter').checked;
-    
-    totalPrice = calculateHirePriceNew(d, { driverHelp, extraPorter });
-    typeTxt = currentLanguage === 'th' ? 'งานเหมา 🚚' : 'Hire Service 🚚';
-    
-    // Build calculation details
-    calculationDetails.push(`ค่าฐาน: 1,000 + (${d} × 10) = ${(1000 + (d * 10)).toLocaleString()} THB`);
-    
-    if (driverHelp) {
-      calculationDetails.push(`ช่วยขนจากคนขับ: +150 THB`);
-    }
-    if (extraPorter) {
-      calculationDetails.push(`คนขนเพิ่ม: +300 THB`);
-    }
-    
-    const urgencyElement = document.querySelector('#hireOptions .urgency-buttons .urgency-btn.active');
-    const urgency = urgencyElement ? urgencyElement.getAttribute('data-urgency') : 'normal';
-    if (urgency === 'fast') {
-      calculationDetails.push(`ค่าด่วน: +1,500 THB`);
-    }
-    
-  } else {
-    const depositType = document.querySelector('input[name="depositType"]:checked').value;
-    
-    if (depositType === 'pet') {
-      const petSize = document.querySelector('input[name="petSize"]:checked').value;
-      const cageService = qs('cageService').checked;
-      totalPrice = calculateDepositPriceNew(d, 'pet', { petSize, cageService });
-      
-      let petText = '';
-      let basePrice = 0;
-      let perKm = 0;
-      
-      if (petSize === 'small') {
-        petText = currentLanguage === 'th' ? 'หมาเล็ก/แมวเล็ก' : 'Small dog/cat';
-        basePrice = 1500;
-        perKm = 3;
-      } else if (petSize === 'largeCat') {
-        petText = currentLanguage === 'th' ? 'แมวใหญ่' : 'Large cat';
-        basePrice = 1800;
-        perKm = 3;
-      } else {
-        petText = currentLanguage === 'th' ? 'หมาใหญ่' : 'Large dog';
-        basePrice = 1000;
-        perKm = 8;
-      }
-      
-      typeTxt = currentLanguage === 'th' 
-        ? `งานฝากสัตว์เลี้ยง 🐾 (${petText})`
-        : `Pet Deposit 🐾 (${petText})`;
-      
-      calculationDetails.push(`${petText}: ${basePrice} + (${d} × ${perKm}) = ${(basePrice + (d * perKm)).toLocaleString()} THB`);
-      
-      if (cageService) {
-        calculationDetails.push(`บริการกรง: +500 THB`);
-      }
-      
-      const urgencyElement = document.querySelector('#petOptions .urgency-buttons .urgency-btn.active');
-      const urgency = urgencyElement ? urgencyElement.getAttribute('data-urgency') : 'normal';
-      if (urgency === 'fast') {
-        calculationDetails.push(`ค่าด่วน: +500 THB`);
-      }
-      
-    } else if (depositType === 'motorcycle') {
-      const motorClass = document.querySelector('input[name="motorClass"]:checked').value;
-      totalPrice = calculateDepositPriceNew(d, 'motorcycle', { motorClass });
-      
-      let motorText = '';
-      let basePrice = 0;
-      let perKm = 3;
-      
-      if (motorClass === 'small') {
-        motorText = currentLanguage === 'th' ? '80-150cc' : '80-150cc';
-        basePrice = 1000;
-      } else if (motorClass === 'medium') {
-        motorText = currentLanguage === 'th' ? '160-400cc' : '160-400cc';
-        basePrice = 1500;
-      } else {
-        motorText = currentLanguage === 'th' ? '500-1000cc' : '500-1000cc';
-        basePrice = 2000;
-      }
-      
-      typeTxt = currentLanguage === 'th' 
-        ? `งานฝากมอเตอร์ไซค์ 🏍️ (${motorText})`
-        : `Motorcycle Deposit 🏍️ (${motorText})`;
-      
-      calculationDetails.push(`${currentLanguage === 'th' ? 'มอเตอร์ไซค์' : 'Motorcycle'} ${motorText}: ${basePrice} + (${d} × ${perKm}) = ${(basePrice + (d * perKm)).toLocaleString()} THB`);
-      
-      const urgencyElement = document.querySelector('#motorOptions .urgency-buttons .urgency-btn.active');
-      const urgency = urgencyElement ? urgencyElement.getAttribute('data-urgency') : 'normal';
-      if (urgency === 'fast') {
-        calculationDetails.push(`ค่าด่วน: +500 THB`);
-      }
-    } else if (depositType === 'general') {
-      // งานฝากสินค้าทั่วไป
-      totalPrice = calculateDepositPriceNew(d, 'general', {});
-      typeTxt = currentLanguage === 'th' 
-        ? 'งานฝากสินค้าทั่วไป 📦'
-        : 'General Goods Deposit 📦';
-      
-      calculationDetails.push(`ราคาขนส่งที่กำหนดเอง: ${totalPrice.toLocaleString()} THB`);
-      
-      const urgencyElement = document.querySelector('#generalOptions .urgency-buttons .urgency-btn.active');
-      const urgency = urgencyElement ? urgencyElement.getAttribute('data-urgency') : 'normal';
-      if (urgency === 'fast') {
-        calculationDetails.push(`ค่าด่วน: +500 THB`);
-      }
+      price = PRICES.general.flat;
+      if(isFast) price += PRICES.general.fast;
+      type = 'ฝากส่งทั่วไป';
     }
   }
 
-  // Calculate deposit amount (manual system)
-  const deposit = calculateDepositAmount(currentJobType);
-  
-  // เพิ่มข้อมูลการปัดเศษในรายละเอียด (ยกเว้นสินค้าทั่วไปที่กรอกเอง)
-  if (currentJobType !== 'deposit' || document.querySelector('input[name="depositType"]:checked').value !== 'general') {
-    if (totalPrice % 100 !== 0) {
-      calculationDetails.push(`${currentLanguage === 'th' ? 'ปัดเศษเป็นหลักร้อย' : 'Rounded to nearest 100'}`);
-    }
-  }
+  qs('outPrice').textContent = price.toLocaleString() + ' บาท';
+  qs('outType').textContent = type;
+  qs('output').style.display='block';
+  speak('ราคาประเมิน ' + price + ' บาทค่ะ');
 
-  // แสดงระบบมัดจำในรายละเอียด
-  calculationDetails.push(`มัดจำ: ${deposit.toLocaleString()} THB (กำหนดเอง)`);
-
-  // Apply adjustments
-  const finalPriceForSystem = totalPrice + priceIncrease - priceDiscount;
-  const finalPriceForPDF = totalPrice - priceDiscount; // ไม่รวมราคาเพิ่มใน PDF
-  const remain = finalPriceForSystem - deposit;
-  const totalAdjustment = priceIncrease - priceDiscount;
-  
-  // Update UI
-  qs('outType').textContent = typeTxt;
-  qs('outDist').textContent = (d > 0 ? d : '-') + (currentLanguage === 'th' ? ' กม.' : ' km');
-  
-  // ใช้ finalPriceForSystem ในการแสดงผลรวมในระบบ
-  qs('outPrice').textContent = finalPriceForSystem.toLocaleString() + (currentLanguage === 'th' ? ' บาท' : ' THB'); 
-  
-  // แสดงยอดปรับปรุง
-  if (totalAdjustment !== 0) {
-      qs('outAdjustment').style.display = 'block';
-      qs('outAdjustment').style.color = totalAdjustment > 0 ? 'var(--danger)' : 'var(--ok)';
-      qs('outAdjustment').querySelector('#adjustmentValue').textContent = totalAdjustment.toLocaleString();
-      
-      qs('outAdjustment').querySelector('.th-text').textContent = totalAdjustment > 0 ? 'ยอดเพิ่ม: ' : 'ยอดลด: ';
-      qs('outAdjustment').querySelector('.en-text').textContent = totalAdjustment > 0 ? 'Increase: ' : 'Discount: ';
-  } else {
-      qs('outAdjustment').style.display = 'none';
-  }
-
-  qs('outDeposit').textContent = deposit.toLocaleString() + (currentLanguage === 'th' ? ' บาท' : ' THB');
-  qs('outRemain').textContent = remain.toLocaleString() + (currentLanguage === 'th' ? ' บาท' : ' THB');
-  qs('calculationSummary').innerHTML = calculationDetails.map(detail => `<div style="margin-bottom:4px">• ${detail}</div>`).join('');
-  
-  // แสดงสรุปข้อมูลผู้ติดต่อ
-  const contactSummary = currentLanguage === 'th' 
-      ? `<i class="fas fa-user"></i> ผู้ส่ง: ${senderInfo || '-'}<br><i class="fas fa-user-friends"></i> ผู้รับ: ${receiverInfo || '-'}`
-      : `<i class="fas fa-user"></i> Sender: ${senderInfo || '-'}<br><i class="fas fa-user-friends"></i> Receiver: ${receiverInfo || '-'}`;
-  qs('outContactSummary').innerHTML = contactSummary;
-  
-  qs('output').style.display = 'block';
-
-  // Store for PDF and Special Text (Updated structure)
-  window._res = { 
-    startLoc: startLocFull, 
-    endLoc: endLocFull, 
-    startLocNoZip, // New: Location without ZIP
-    endLocNoZip,   // New: Location without ZIP
-    typeTxt, d, 
-    total: totalPrice, // Base price before manual adjustments
-    finalTotal: finalPriceForSystem, // Final price shown in the system
-    pdfTotal: finalPriceForPDF, // Price used for PDF (base - discount)
-    discount: priceDiscount, // Discount applied (for PDF line item)
-    increase: priceIncrease, // Increase applied (not for PDF line item)
-    deposit, remain, note, jobDesc, 
-    jobType: currentJobType,
-    sender: senderInfo,
-    receiver: receiverInfo,
-    quoteId: 'QT-' + Date.now().toString().slice(-8),
-    depositType: document.querySelector('input[name="depositType"]:checked')?.value || 'pet',
-    petSize: document.querySelector('input[name="petSize"]:checked')?.value || 'small',
-    motorClass: document.querySelector('input[name="motorClass"]:checked')?.value || 'small'
-  };
-
-  speakNotification(currentLanguage === 'th'
-    ? `คำนวณเสร็จสิ้นแล้วค่ะ ราคารวม ${finalPriceForSystem.toLocaleString()} บาท มัดจำ ${deposit.toLocaleString()} บาท`
-    : `Calculation complete! Total cost: ${finalPriceForSystem.toLocaleString()} THB, Deposit: ${deposit.toLocaleString()} THB`);
-    
-  saveFormData(); // Save all data including adjustments
-}
-
-/* ================= Manual Adjust Price Handler ================= */
-qs('adjustPriceBtn').addEventListener('click', adjustPrice);
-
-function adjustPrice() {
-    if (!window._res) {
-        alert(currentLanguage === 'th' ? 'กรุณาคำนวณราคาเริ่มต้นก่อนค่ะ' : 'Please calculate the initial price first');
-        return;
-    }
-    
-    // Get base price and deposit from stored result
-    const baseTotal = window._res.total;
-    const deposit = window._res.deposit;
-    
-    const priceIncrease = parseFloat(qs('priceIncrease').value) || 0;
-    const priceDiscount = parseFloat(qs('priceDiscount').value) || 0;
-    const senderInfo = qs('senderInfo').value.trim();
-    const receiverInfo = qs('receiverInfo').value.trim();
-
-    // Calculate final prices
-    const finalPriceForSystem = baseTotal + priceIncrease - priceDiscount;
-    const finalPriceForPDF = baseTotal - priceDiscount;
-    const remain = finalPriceForSystem - deposit;
-    const totalAdjustment = priceIncrease - priceDiscount;
-
-    // Update UI (Output)
-    qs('outPrice').textContent = finalPriceForSystem.toLocaleString() + (currentLanguage === 'th' ? ' บาท' : ' THB');
-    qs('outRemain').textContent = remain.toLocaleString() + (currentLanguage === 'th' ? ' บาท' : ' THB');
-    
-    // Update adjustment display
-    if (totalAdjustment !== 0) {
-        qs('outAdjustment').style.display = 'block';
-        qs('outAdjustment').style.color = totalAdjustment > 0 ? 'var(--danger)' : 'var(--ok)';
-        qs('outAdjustment').querySelector('#adjustmentValue').textContent = totalAdjustment.toLocaleString();
-        
-        qs('outAdjustment').querySelector('.th-text').textContent = totalAdjustment > 0 ? 'ยอดเพิ่ม: ' : 'ยอดลด: ';
-        qs('outAdjustment').querySelector('.en-text').textContent = totalAdjustment > 0 ? 'Increase: ' : 'Discount: ';
-    } else {
-        qs('outAdjustment').style.display = 'none';
-    }
-
-    // Update contact summary
-    const contactSummary = currentLanguage === 'th' 
-        ? `<i class="fas fa-user"></i> ผู้ส่ง: ${senderInfo || '-'}<br><i class="fas fa-user-friends"></i> ผู้รับ: ${receiverInfo || '-'}`
-        : `<i class="fas fa-user"></i> Sender: ${senderInfo || '-'}<br><i class="fas fa-user-friends"></i> Receiver: ${receiverInfo || '-'}`;
-    qs('outContactSummary').innerHTML = contactSummary;
-
-    // Update data in window._res for PDF and Special Text
-    window._res.finalTotal = finalPriceForSystem;
-    window._res.pdfTotal = finalPriceForPDF;
-    window._res.discount = priceDiscount;
-    window._res.increase = priceIncrease;
-    window._res.sender = senderInfo;
-    window._res.receiver = receiverInfo;
-
-    speakNotification(currentLanguage === 'th' 
-      ? `ปรับราคาเรียบร้อยแล้วค่ะ ยอดรวมใหม่เป็น ${finalPriceForSystem.toLocaleString()} บาท`
-      : `Price adjusted! New total: ${finalPriceForSystem.toLocaleString()} THB`);
-    
-    saveFormData(); // Save adjusted data
-}
-
-/* ================= PDF Generation (Quotation) ================= */
-qs('pdfBtn').addEventListener('click', function() {
-  if (!window._res) {
-    alert(currentLanguage === 'th' ? 'กรุณาคำนวณราคาก่อนค่ะ' : 'Please calculate price first');
-    return;
-  }
-  generatePDF();
+  sendToTelegram({
+    name: qs('customerName').value,
+    phone: qs('phoneNumber').value,
+    type: type,
+    price: price.toLocaleString() + ' บาท',
+    from: startLocation ? startLocation.name : '-',
+    to: endLocation ? endLocation.name : '-',
+    time: new Date().toLocaleString('th-TH')
+  });
 });
 
-function generatePDF() {
-  const r = window._res;
-  const now = new Date(); 
-  const date = `${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()}`;
+async function sendToTelegram(payload){
+  const TOKEN = "8582917338:AAEg8VuXivyUII6AGunVZ-yC0Iut4ZuLezg"; // ⚠️ ควรย้ายไป Backend
+  const CHAT_ID = "8522730284";
+  const text = `🚚 *ใบเสนอราคาใหม่*\n👤 ${payload.name}\n📞 ${payload.phone}\n📍 ${payload.from} -> ${payload.to}\n📦 ${payload.type}\n💰 *${payload.price}*\n🕒 ${payload.time}`;
   
-  // QR Code ในใบเสนอราคาใช้ยอดมัดจำ (Deposit) - ใช้ค่าจาก manual deposit
-  const qrAmount = r.deposit;
-  const qrUrl = `https://promptpay.io/0820025364/${qrAmount}.png`;
-  
-  // ยอดคงเหลือ
-  const pdfRemain = r.pdfTotal - r.deposit;
-  
-  const html = `<!doctype html>
-  <html lang="${currentLanguage}">
-  <head>
-    <meta charset="utf-8">
-    <title>${currentLanguage === 'th' ? 'ใบเสนอราคา' : 'Quotation'} - ${r.quoteId}</title>
-    <style>
-      @media print { body { margin: 0; padding: 0; font-size: 12px; } .container { box-shadow: none; border: none; margin: 0; padding: 10px; max-width: 100%; } }
-      body{font-family:Kanit,Arial;padding:10px;color:#333;background:#fff;font-size:12px;line-height:1.2}
-      .container{max-width:800px;margin:0 auto;background:#fff;padding:15px;border:1px solid #ddd}
-      .header{display:flex;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid #F5B041}
-      .logo{width:50px;height:50px;border-radius:6px;background:linear-gradient(135deg,#F5B041,#E89A25);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px}
-      table{width:100%;border-collapse:collapse;margin-top:8px;font-size:11px}
-      th,td{padding:6px;border-bottom:1px solid #eee;text-align:left}
-      th{background:#f8f9fa}
-      .total-row{background:#e8f5e8;font-weight:700}
-      .note-box{background:#f8f9fa;padding:8px;border-radius:4px;margin-top:8px;font-size:10px}
-      .bank{background:#fff3cd;padding:8px;border-radius:4px;margin-top:8px;border:1px solid #ffeaa7;font-size:10px}
-      .muted{color:#666;font-size:10px}
-      .qr-section{display:flex;justify-content:space-between;margin-top:10px;padding:8px;border-top:1px dashed #ddd}
-      .qr-container{flex:1;padding-right:10px}
-      .qr-code{max-width:120px;margin:0 auto}
-      .footer{margin-top:10px;text-align:center;font-size:9px;color:#666;border-top:1px solid #eee;padding-top:5px}
-      .compact-table th, .compact-table td { padding: 4px 6px; }
-      .terms-box{background:#f8f9fa;padding:8px;border-radius:4px;margin-top:8px;font-size:10px;border:1px solid #ddd}
-    </style>
-  </head>
-  <body>
-    <div class="container">
-      <div class="header">
-        <div style="display:flex;align-items:center;gap:10px">
-          <div class="logo">🚛</div>
-          <div style="margin-left:10px">
-            <h2 style="margin:0;font-size:16px">${currentLanguage === 'th' ? 'ทรัพย์สินขนส่ง' : 'Sap-Sin Transport'}</h2>
-            <div class="muted">${currentLanguage === 'th' ? 'โทร: 096-410-4396 | LINE: bdw2566' : 'Tel: 096-410-4396 | LINE: bdw2566'}</div>
-          </div>
-        </div>
-      </div>
-      
-      <div style="text-align:center;margin-bottom:10px">
-        <h3 style="margin:0;font-size:14px">${currentLanguage === 'th' ? '📄 ใบเสนอราคา' : '📄 Quotation'}</h3>
-        <div style="font-size:11px;color:#666">${currentLanguage === 'th' ? 'เลขที่:' : 'No.:'} ${r.quoteId} | ${currentLanguage === 'th' ? 'วันที่:' : 'Date:'} ${date}</div>
-      </div>
-      
-      <div class="note-box" style="margin-bottom:10px; padding:6px;">
-        <strong>${currentLanguage === 'th' ? 'ผู้ส่ง:' : 'Sender:'}</strong> ${r.sender || '-'} | 
-        <strong>${currentLanguage === 'th' ? 'ผู้รับ:' : 'Receiver:'}</strong> ${r.receiver || '-'}
-      </div>
-
-      <table class="compact-table">
-        <tr><th width="30%">${currentLanguage === 'th' ? 'รายการ' : 'Item'}</th><th width="70%">${currentLanguage === 'th' ? 'รายละเอียด' : 'Details'}</th></tr>
-        <tr><td>${currentLanguage === 'th' ? 'ต้นทาง' : 'Origin'}</td><td>${r.startLoc || ''}</td></tr>
-        <tr><td>${currentLanguage === 'th' ? 'ปลายทาง' : 'Destination'}</td><td>${r.endLoc || ''}</td></tr>
-        <tr><td>${currentLanguage === 'th' ? 'ระยะทาง' : 'Distance'}</td><td>${r.d} ${currentLanguage === 'th' ? 'กม.' : 'km'}</td></tr>
-        <tr><td>${currentLanguage === 'th' ? 'ประเภทงาน' : 'Service Type'}</td><td>${r.typeTxt || ''}</td></tr>
-        
-        <tr class="total-row"><td>${currentLanguage === 'th' ? 'ค่าขนส่ง (ก่อนหักส่วนลด)' : 'Transport Cost (Before Discount)'}</td><td>${r.total.toLocaleString()} ${currentLanguage === 'th' ? 'บาท' : 'THB'}</td></tr>
-        
-        ${r.discount > 0 ? `<tr style="color:#d9534f; font-weight:700"><td>${currentLanguage === 'th' ? 'ส่วนลดพิเศษ' : 'Special Discount'}</td><td>- ${r.discount.toLocaleString()} ${currentLanguage === 'th' ? 'บาท' : 'THB'}</td></tr>` : ''}
-        
-        <tr class="total-row" style="background:#d9edf7"><td>${currentLanguage === 'th' ? 'ราคาสุทธิ (สำหรับออกบิล)' : 'Net Price (For Billing)'}</td><td>${r.pdfTotal.toLocaleString()} ${currentLanguage === 'th' ? 'บาท' : 'THB'}</td></tr>
-        
-        <tr class="total-row"><td>${currentLanguage === 'th' ? 'มัดจำ (กำหนดเอง)' : 'Deposit (Custom)'}</td><td>${r.deposit.toLocaleString()} ${currentLanguage === 'th' ? 'บาท' : 'THB'}</td></tr>
-        <tr class="total-row"><td>${currentLanguage === 'th' ? 'ยอดคงเหลือ' : 'Remaining Balance'}</td><td>${pdfRemain.toLocaleString()} ${currentLanguage === 'th' ? 'บาท' : 'THB'}</td></tr>
-      </table>
-
-      <div class="note-box">
-        <strong>${currentLanguage === 'th' ? 'รายละเอียดงาน:' : 'Job Description:'}</strong> ${r.jobDesc || r.typeTxt}<br>
-        <strong>${currentLanguage === 'th' ? 'หมายเหตุ:' : 'Notes:'}</strong> ${r.note || '-'}<br>
-        <strong>${currentLanguage === 'th' ? 'เงื่อนไขมัดจำ:' : 'Deposit Conditions:'}</strong><br>
-        - ${currentLanguage === 'th' ? 'มัดจำกำหนดเองตามที่ลูกค้ากำหนด' : 'Custom deposit as specified by customer'}
-      </div>
-
-      <div class="qr-section">
-        <div class="terms-box" style="flex:2; margin-right:15px;">
-          <strong>${currentLanguage === 'th' ? 'เงื่อนไขและข้อตกลง:' : 'Terms and Conditions:'}</strong><br>
-          1. ${currentLanguage === 'th' ? 'สินค้าจะถูกจัดส่งตามระยะเวลาที่นัดหมาย' : 'Goods will be delivered within agreed timeframe'}<br>
-          2. ${currentLanguage === 'th' ? 'กรุณาชำระมัดจำตามจำนวนที่กำหนดก่อนการจัดส่ง' : 'Please pay deposit before delivery'}<br>
-          3. ${currentLanguage === 'th' ? 'สินค้าชำรุดหรือเสียหายระหว่างขนส่งให้แจ้งทันที' : 'Report any damage during transport immediately'}<br>
-          4. ${currentLanguage === 'th' ? 'ราคานี้รวมภาษีมูลค่าเพิ่มแล้ว' : 'Price includes VAT'}<br>
-          5. ${currentLanguage === 'th' ? 'ราคาถูกปัดเศษให้เป็นจำนวนเต็มร้อยแล้ว' : 'Price has been rounded to nearest 100'}
-        </div>
-        <div class="qr-container" style="flex:1; text-align:center; border:1px solid #ddd; padding:10px; border-radius:4px;">
-          <div><strong>${currentLanguage === 'th' ? 'สแกนจ่ายยอดมัดจำ' : 'Scan to Pay Deposit'}</strong></div>
-          <div class="qr-code">
-            <img src="${qrUrl}" alt="QR Code PromptPay" style="max-width:100%;height:auto">
-          </div>
-          <div class="muted">${currentLanguage === 'th' ? 'ยอดมัดจำ:' : 'Deposit:'} ${qrAmount.toLocaleString()} ${currentLanguage === 'th' ? 'บาท' : 'THB'}</div>
-          <div class="muted">Krungthai - ${currentLanguage === 'th' ? 'ณัฐพล ทรัพย์สิน' : 'Nattapon Sapsin'}</div>
-          <div class="muted">${currentLanguage === 'th' ? 'เบอร์:' : 'Phone:'} 0820025364</div>
-        </div>
-      </div>
-
-      <div class="bank">
-        <p>#${currentLanguage === 'th' ? 'สงวนสิทธิ์คืนมัดจำในกรณีที่ลูกค้ายกเลิกเองทุกกรณีนะคะ🙏🥰' : 'Deposit is non-refundable if customer cancels 🙏🥰'}</p>
-        <p>🪴บัญชี ธนาคารกรุงไทย<br>
-        เลขบัญชี 7063021044<br>
-        PromptPay 0820025364<br>
-        ชื่อ ณัฐพล ทรัพย์สิน<br>
-        <strong style="color:#d00">‼️บัญชีนี้ บัญชีเดียวเท่านั้น‼️</strong></p>
-      </div>
-
-      <div class="footer">
-        ${currentLanguage === 'th' ? 'ขอบคุณที่ใช้บริการ ทรัพย์สินขนส่ง 🚛 | โทร: 096-410-4396' : 'Thank you for using Sap-Sin Transport 🚛 | Tel: 096-410-4396'}
-      </div>
-    </div>
-  </body>
-  </html>`;
-
-  const w = window.open('', '_blank'); 
-  w.document.write(html); 
-  w.document.close(); 
-  
-  setTimeout(() => {
-    w.print();
-    setTimeout(() => {
-      w.document.title = `${r.quoteId}.pdf`;
-    }, 1000);
-  }, 600);
-}
-
-/* ================= Goods Receipt Generation ================= */
-qs('receiptBtn').addEventListener('click', function() {
-  if (!window._res) {
-    alert(currentLanguage === 'th' ? 'กรุณาคำนวณราคาก่อนค่ะ' : 'Please calculate price first');
-    return;
-  }
-  generateReceipt();
-});
-
-function generateReceipt() {
-  const r = window._res;
-  const now = new Date(); 
-  const date = `${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()}`;
-  const receiptId = 'GR-' + Date.now().toString().slice(-8); // Generate unique Receipt ID
-  
-  // QR Code ในใบรับสินค้าใช้ยอดคงเหลือ (Remaining Balance)
-  const qrAmount = r.pdfTotal - r.deposit;
-  const qrUrl = `https://promptpay.io/0820025364/${qrAmount}.png`;
-  
-  const html = `<!doctype html>
-  <html lang="${currentLanguage}">
-  <head>
-    <meta charset="utf-8">
-    <title>${currentLanguage === 'th' ? 'ใบรับสินค้า' : 'Goods Receipt'} - ${receiptId}</title>
-    <style>
-      @media print { body { margin: 0; padding: 0; font-size: 12px; } .container { box-shadow: none; border: none; margin: 0; padding: 10px; max-width: 100%; } }
-      body{font-family:Kanit,Arial;padding:10px;color:#333;background:#fff;font-size:12px;line-height:1.4}
-      .container{max-width:800px;margin:0 auto;background:#fff;padding:15px;border:1px solid #ddd}
-      .header{display:flex;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid #4A90E2}
-      .logo{width:50px;height:50px;border-radius:6px;background:#4A90E2;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px}
-      
-      .info-box{display:flex;justify-content:space-between;font-size:12px;margin-bottom:10px}
-      .info-item{flex:1; padding:5px 8px; border:1px solid #eee; border-radius:4px; margin-right:5px;}
-      .info-item strong{color:#333}
-
-      table{width:100%;border-collapse:collapse;margin-top:8px;font-size:11px}
-      th,td{padding:6px;border-bottom:1px solid #eee;text-align:left}
-      th{background:#eaf6ff}
-      .total-row{background:#f8f9fa;font-weight:700}
-      .compact-table th, .compact-table td { padding: 4px 6px; }
-
-      .note-box{background:#f8f9fa;padding:8px;border-radius:4px;margin-top:8px;font-size:10px; border:1px solid #eee;}
-      .muted{color:#666;font-size:10px}
-      .qr-section{display:flex;justify-content:space-between;margin-top:10px;padding:8px;border-top:1px dashed #ddd}
-      .qr-container{flex:1; text-align:center; border:1px solid #ddd; padding:10px; border-radius:4px; background:#fff}
-      .qr-code{max-width:120px;margin:0 auto}
-
-      .signature-area{display:flex;justify-content:space-around;margin-top:40px;padding-top:20px;border-top:1px dashed #bbb}
-      .signature-box{width:45%;text-align:center;font-size:12px}
-      .signature-line{display:block;height:1px;background:#333;margin:15px 0 5px 0}
-      .footer{margin-top:10px;text-align:center;font-size:9px;color:#666;border-top:1px solid #eee;padding-top:5px}
-
-    </style>
-  </head>
-  <body>
-    <div class="container">
-      <div class="header">
-        <div style="display:flex;align-items:center;gap:10px">
-          <div class="logo">🚛</div>
-          <div style="margin-left:10px">
-            <h2 style="margin:0;font-size:16px">${currentLanguage === 'th' ? 'ทรัพย์สินขนส่ง' : 'Sap-Sin Transport'}</h2>
-            <div class="muted">${currentLanguage === 'th' ? 'โทร: 096-410-4396 | LINE: bdw2566' : 'Tel: 096-410-4396 | LINE: bdw2566'}</div>
-          </div>
-        </div>
-        <div style="text-align:right">
-            <h3 style="margin:0;font-size:14px; color:#4A90E2">${currentLanguage === 'th' ? 'ใบรับสินค้า' : 'Goods Receipt'}</h3>
-            <div style="font-size:11px;color:#666">${currentLanguage === 'th' ? 'เลขที่:' : 'No.:'} ${receiptId} | ${currentLanguage === 'th' ? 'วันที่:' : 'Date:'} ${date}</div>
-        </div>
-      </div>
-      
-      <div class="info-box">
-        <div class="info-item">
-            <strong>${currentLanguage === 'th' ? 'ผู้ส่ง (Sender):' : 'Sender:'}</strong> ${r.sender || '-'}<br>
-            <strong>${currentLanguage === 'th' ? 'ผู้รับ (Receiver):' : 'Receiver:'}</strong> ${r.receiver || '-'}
-        </div>
-        <div class="info-item">
-            <strong>${currentLanguage === 'th' ? 'ประเภทงาน:' : 'Service Type:'}</strong> ${r.typeTxt || '-'}<br>
-            <strong>${currentLanguage === 'th' ? 'รายละเอียดงาน:' : 'Job Description:'}</strong> ${r.jobDesc || '-'}
-        </div>
-      </div>
-
-      <table class="compact-table">
-        <tr><th width="20%">${currentLanguage === 'th' ? 'รายการ' : 'Item'}</th><th width="35%">${currentLanguage === 'th' ? 'รายละเอียด' : 'Details'}</th><th width="15%">${currentLanguage === 'th' ? 'ระยะทาง (กม.)' : 'Distance (km)'}</th><th width="30%">${currentLanguage === 'th' ? 'จำนวนเงิน (THB)' : 'Amount (THB)'}</th></tr>
-        
-        <tr><td>${currentLanguage === 'th' ? 'ต้นทาง' : 'Origin'}</td><td colspan="3">${r.startLoc || ''}</td></tr>
-        <tr><td>${currentLanguage === 'th' ? 'ปลายทาง' : 'Destination'}</td><td colspan="3">${r.endLoc || ''}</td></tr>
-        
-        <tr><td>${currentLanguage === 'th' ? 'ค่าขนส่ง' : 'Transport Cost'}</td><td>${r.typeTxt}</td><td>${r.d}</td><td>${r.total.toLocaleString()}</td></tr>
-        
-        ${r.discount > 0 ? `<tr style="color:#d9534f; font-weight:700"><td>${currentLanguage === 'th' ? 'ส่วนลดพิเศษ' : 'Special Discount'}</td><td></td><td></td><td>- ${r.discount.toLocaleString()}</td></tr>` : ''}
-        
-        <tr class="total-row" style="background:#eaf6ff; color:#4A90E2;"><td>${currentLanguage === 'th' ? 'ยอดรวมสุทธิ' : 'NET TOTAL'}</td><td colspan="2"></td><td>${r.pdfTotal.toLocaleString()}</td></tr>
-        
-        <tr class="total-row"><td>${currentLanguage === 'th' ? 'ยอดชำระมัดจำแล้ว' : 'Deposit Paid'}</td><td colspan="2"></td><td>${r.deposit.toLocaleString()}</td></tr>
-        <tr class="total-row" style="background:#fff9e6; color:#F5B041;"><td>${currentLanguage === 'th' ? 'ยอดคงเหลือที่ต้องชำระ' : 'Remaining Balance Due'}</td><td colspan="2"></td><td>${qrAmount.toLocaleString()}</td></tr>
-      </table>
-
-      <div class="qr-section">
-        <div class="note-box" style="flex:2; margin-right:15px;">
-          <strong>${currentLanguage === 'th' ? 'เงื่อนไขและข้อตกลง:' : 'Terms and Conditions:'}</strong><br>
-          1. ${currentLanguage === 'th' ? 'สินค้าจะถูกจัดส่งตามระยะเวลาที่นัดหมาย' : 'Goods will be delivered within agreed timeframe'}<br>
-          2. ${currentLanguage === 'th' ? 'กรุณาชำระเงินตามจำนวนที่กำหนดก่อนการจัดส่ง' : 'Please pay the specified amount before delivery'}<br>
-          3. ${currentLanguage === 'th' ? 'สินค้าชำรุดหรือเสียหายระหว่างขนส่งให้แจ้งทันที' : 'Report any damage during transport immediately'}<br>
-          4. ${currentLanguage === 'th' ? 'ลูกค้าตรวจสินค้าก่อนเซ็นรับ เมื่อเซ็นแล้วถือว่าสมบูรณ์ และไม่สามารถเคลมภายหลังได้' : 'Customer inspects goods before signing. Once signed, the delivery is complete, and no claims can be made afterward.'}<br>
-          5. ${currentLanguage === 'th' ? 'ใบรับส่งสินค้านี้ใช้เป็นหลักฐานการรับส่งสินค้า' : 'This goods receipt serves as proof of delivery.'}<br>
-          <div style="margin-top:5px;"><strong>${currentLanguage === 'th' ? 'หมายเหตุเพิ่มเติม:' : 'Additional Note:'}</strong> ${r.note || '-'}</div>
-        </div>
-        
-        <div class="qr-container" style="flex:1;">
-          <div><strong>${currentLanguage === 'th' ? 'สแกนจ่ายยอดคงเหลือ' : 'Scan to Pay Remaining Balance'}</strong></div>
-          <div class="qr-code">
-            <img src="${qrUrl}" alt="QR Code PromptPay" style="max-width:100%;height:auto">
-          </div>
-          <div class="muted">${currentLanguage === 'th' ? 'ยอดคงเหลือ:' : 'Remaining:'} ${qrAmount.toLocaleString()} ${currentLanguage === 'th' ? 'บาท' : 'THB'}</div>
-          <div class="muted">Krungthai - ${currentLanguage === 'th' ? 'ณัฐพล ทรัพย์สิน' : 'Nattapon Sapsin'}</div>
-          <div class="muted">${currentLanguage === 'th' ? 'เบอร์ PromptPay:' : 'PromptPay Phone:'} 0820025364</div>
-        </div>
-      </div>
-      
-      <div class="note-box" style="margin-top:10px; background:#fff; border:1px dashed #4A90E2; padding:10px;">
-        <p style="margin:0; font-weight:bold; font-size:11px;">🪴บัญชี ธนาคารกรุงไทย<br>
-        เลขบัญชี 7063021044<br>
-        PromptPay 0820025364<br>
-        ชื่อ ณัฐพล ทรัพย์สิน<br>
-        <strong style="color:#d00">‼️บัญชีนี้ บัญชีเดียวเท่านั้น‼️</strong></p>
-      </div>
-
-      <div class="signature-area">
-        <div class="signature-box">
-          <div class="signature-line"></div>
-          ( ${currentLanguage === 'th' ? 'ผู้รับมอบสินค้า/บริการ' : 'Receiver/Customer Signature'} )
-          <div style="margin-top:5px; font-size:10px;">${currentLanguage === 'th' ? 'ชื่อผู้รับ: ____________' : 'Receiver Name: ____________'}</div>
-          <div style="font-size:10px;">${currentLanguage === 'th' ? 'วันที่รับสินค้า: ____________' : 'Date Received: ____________'}</div>
-        </div>
-        <div class="signature-box">
-          <div class="signature-line"></div>
-          ( ${currentLanguage === 'th' ? 'ผู้ส่งมอบสินค้า/พนักงาน' : 'Deliverer/Staff Signature'} )
-          <div style="margin-top:5px; font-size:10px;">${currentLanguage === 'th' ? 'ชื่อพนักงาน: ____________' : 'Staff Name: ____________'}</div>
-          <div style="font-size:10px;">${currentLanguage === 'th' ? 'วันที่ส่งมอบ: ____________' : 'Date Delivered: ____________'}</div>
-        </div>
-      </div>
-
-      <div class="footer">
-        *** ${currentLanguage === 'th' ? 'เอกสารนี้ใช้สำหรับยืนยันการรับ-ส่งสินค้าเท่านั้น โปรดเก็บไว้เป็นหลักฐาน' : 'This document is for confirmation of goods delivery/receipt only. Please retain as proof.'} ***
-      </div>
-    </div>
-  </body>
-  </html>`;
-
-  const w = window.open('', '_blank'); 
-  w.document.write(html); 
-  w.document.close(); 
-  
-  setTimeout(() => {
-    w.print();
-    setTimeout(() => {
-      w.document.title = `${receiptId}.pdf`;
-    }, 1000);
-  }, 600);
-}
-
-/* ================= Special Text Generation ================= */
-function getCleanLocation(fullLocationName) {
-    if (!fullLocationName) return '';
-    
-    // Split by comma, remove leading/trailing spaces
-    const parts = fullLocationName.split(',').map(part => part.trim());
-    
-    // Filter out parts that look like 5-digit zip codes
-    const filteredParts = parts.filter(part => !(part.length === 5 && !isNaN(parseInt(part))));
-    
-    // If there are still multiple parts (e.g., District, Province), take the last two clean parts
-    if (filteredParts.length >= 2) {
-        return filteredParts.slice(-2).join(', ');
-    }
-    
-    // If only one or zero, return the original clean name
-    return filteredParts.join(', ');
-}
-
-function getJobTypeDetailText(jobType, depositType, petSize, motorClass) {
-  let detail = '';
-  
-  if (jobType === 'hire') {
-    detail = currentLanguage === 'th' ? 'งานเหมา 🚚' : 'Hire Service 🚚';
-  } else if (depositType === 'pet') {
-    let petText = '';
-    if (petSize === 'small') petText = currentLanguage === 'th' ? 'หมาเล็ก/แมวเล็ก' : 'Small dog/cat';
-    else if (petSize === 'largeCat') petText = currentLanguage === 'th' ? 'แมวใหญ่' : 'Large cat';
-    else if (petSize === 'largeDog') petText = currentLanguage === 'th' ? 'หมาใหญ่' : 'Large dog';
-    
-    detail = currentLanguage === 'th' 
-      ? `งานฝากสัตว์เลี้ยง (${petText})`
-      : `Pet Deposit (${petText})`;
-  } else if (depositType === 'motorcycle') {
-    let motorText = '';
-    if (motorClass === 'small') motorText = '80-150cc';
-    else if (motorClass === 'medium') motorText = '160-400cc';
-    else if (motorClass === 'big') motorText = '500-1000cc';
-
-    detail = currentLanguage === 'th' 
-      ? `งานฝากมอเตอร์ไซค์ (${motorText})`
-      : `Motorcycle Deposit (${motorText})`;
-  } else if (depositType === 'general') {
-    detail = currentLanguage === 'th' 
-      ? `งานฝากสินค้าทั่วไป`
-      : `General Goods Deposit`;
-  }
-  return detail;
-}
-
-function generateSpecialText() {
-  const r = window._res; 
-  if (!r) return '';
-  
-  const total = r.finalTotal.toLocaleString(); // ใช้ finalTotal สำหรับแสดงราคาสุดท้าย
-  
-  // ใช้ชื่อสถานที่แบบไม่มีรหัสไปรษณีย์ตามที่กำหนด
-  const startLocClean = r.startLocNoZip || getCleanLocation(r.startLoc);
-  const endLocClean = r.endLocNoZip || getCleanLocation(r.endLoc);
-
-  // 1. รายละเอียดงาน (ใช้ข้อมูลประเภทงานและ JobDesc เป็นหลัก)
-  const jobDetail = r.jobDesc || getJobTypeDetailText(r.jobType, r.depositType, r.petSize, r.motorClass);
-
-  // 2. วันที่และเวลา (Hardcoded ตามที่กำหนด)
-  const dateTimeSection = currentLanguage === 'th' ? `
-เปิดงาน วันนี้
-🕓 เข้าได้เลย นัดลูกค้าเอา
-(ข้อมูลงาน)
-` : `
-Job Opening: Today
-🕓 Available Immediately, Arrange with customer
-(Job Detail)
-`;
-    // แทนที่ (ข้อมูลงาน) ด้วยรายละเอียดงานจริง
-    const dateTimeSectionUpdated = dateTimeSection.replace('(ข้อมูลงาน)', jobDetail);
-
-
-  // 3. เงื่อนไขและราคา
-  const conditionSection = currentLanguage === 'th' ? `
-‼️ขอรถที่พร้อมทำตามเงื่อนไข
-
-🔹ดูแลถ่ายรูป 
-🔹กรณีเกิดความเสียหายรถรับผิดชอบ100%
-🔹เช็ครถ ถ่ายวิดิโอ
-🔹ปิดเองวิ่งเอง
-ไม่ทำตามเงื่อนไข - 500 
-
-💸 ${total} บาท
-VIP.SSTรถล่องสายใต้+100
-
-🚚🚚🚚🚚🚚🚚🚚` : `
-‼️Vehicle must meet conditions
-
-🔹Photo documentation 
-🔹Vehicle responsible for 100% damage
-🔹Vehicle check & video
-🔹Close and run yourself
-Failure to comply - 500
-
-💸 ${total} THB
-VIP.SST Southbound+100
-
-🚚🚚🚚🚚🚚🚚🚚`;
-
-  // 4. ส่วนแท็ก (Hardcoded ตามที่กำหนด)
-  const tagSection = `
-🌟SST.รถล่องสายใต้
-🌟รถล่องสายใต้
-🌟M&Aขนส่งทั่วไทย
-🌟ตี๋ขนส่ง
-🌟SRDN
-🌟IDEA
-‼️ ปิดพร้อมแท็กชื่อ ไม่แท๊ค อด‼️`;
-
-  // 5. รวมข้อความทั้งหมด
-  const specialText = `
-🔔🔔🔔🔔🔔🔔🔔🔔🔔🔔
-${dateTimeSectionUpdated}
-
-⏩ ${startLocClean}
-⏩ ${endLocClean}
-${conditionSection}
-${tagSection}
-  `.trim();
-  
-  return specialText;
-}
-
-/* ================= Copy Handler ================= */
-async function copyToClipboard(text) {
   try {
-    await navigator.clipboard.writeText(text);
-    alert(currentLanguage === 'th' ? 'คัดลอกข้อความพิเศษเรียบร้อยแล้วค่ะ' : 'Special text copied successfully!');
-  } catch (err) {
-    console.error('Failed to copy text: ', err);
-    alert(currentLanguage === 'th' ? 'ไม่สามารถคัดลอกข้อความได้ (ลองคัดลอกด้วยตนเอง) ค่ะ' : 'Could not copy text (try manual copy)');
-  }
-}
-
-/* ================= Event Handlers ================= */
-qs('langThai').addEventListener('click', () => changeLanguage('th'));
-qs('langEng').addEventListener('click', () => changeLanguage('en'));
-
-document.querySelectorAll('.job-type-btn').forEach(btn => {
-  btn.addEventListener('click', function() {
-    switchJobType(this.dataset.job);
-  });
-});
-
-document.querySelectorAll('input[name="depositType"]').forEach(radio => {
-  radio.addEventListener('change', () => { 
-    updateDepositOptions(); 
-    saveFormData();
-  });
-});
-
-document.querySelectorAll('input[name="petSize"], input[name="motorClass"]').forEach(radio => {
-    radio.addEventListener('change', () => {
-        saveFormData();
+    await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ chat_id: CHAT_ID, text: text, parse_mode:'Markdown' })
     });
-});
+    alert('✅ ส่งข้อมูลเรียบร้อย เจ้าหน้าที่จะติดต่อกลับครับ');
+  } catch(e) {
+    console.error(e);
+    alert('⚠️ ส่งข้อมูลไม่สำเร็จ (แต่คำนวณราคาได้ปกติ)');
+  }
+}
 
-// Search functionality
-qs('startInput').addEventListener('input', debounce((e) => { 
-  const v = e.target.value; 
-  if(v.length > 2) searchLocation(v, 'start'); 
-  else qs('startSuggestions').style.display='none'; 
-  updateClearButtons(); 
-  saveFormData();
-}, 450));
+/* ===== EVENT LISTENERS ===== */
+qs('startInput').addEventListener('input', debounce(e=>searchLocation(e.target.value,'start'), 500));
+qs('endInput').addEventListener('input', debounce(e=>searchLocation(e.target.value,'end'), 500));
 
-qs('endInput').addEventListener('input', debounce((e) => { 
-  const v = e.target.value; 
-  if(v.length > 2) searchLocation(v, 'end'); 
-  else qs('endSuggestions').style.display='none'; 
-  updateClearButtons(); 
-  saveFormData();
-}, 450));
+qs('clearStart').addEventListener('click', ()=>{ qs('startInput').value=''; startLocation=null; updateClearBtns(); });
+qs('clearEnd').addEventListener('click', ()=>{ qs('endInput').value=''; endLocation=null; updateClearBtns(); });
 
-// Clear buttons
-qs('clearStart').addEventListener('click', () => {
-  qs('startInput').value=''; 
-  startLocation=null; 
-  updateClearButtons(); 
-  qs('startSuggestions').style.display='none';
-  saveFormData();
-});
-
-qs('clearEnd').addEventListener('click', () => {
-  qs('endInput').value=''; 
-  endLocation=null; 
-  updateClearButtons(); 
-  qs('endSuggestions').style.display='none';
-  saveFormData();
-});
-
-qs('clearSearch').addEventListener('click', () => {
-  qs('startInput').value=''; 
-  qs('endInput').value=''; 
-  startLocation=null; 
-  endLocation=null; 
-  updateClearButtons(); 
-  qs('startSuggestions').style.display='none';
-  qs('endSuggestions').style.display='none';
+qs('clearSearch').addEventListener('click', ()=>{ 
+  qs('startInput').value=''; qs('endInput').value=''; 
+  startLocation=null; endLocation=null; 
   qs('distanceResult').style.display='none';
-  
-  speakNotification(currentLanguage === 'th' 
-    ? 'ล้างข้อมูลการค้นหาทั้งหมดแล้วค่ะ' 
-    : 'Cleared all search data');
-  saveFormData();
+  qs('mapCard').style.display='none';
+  updateClearBtns();
 });
 
-// Distance calculation button
-qs('calcAutoDistance').addEventListener('click', calculateDistance);
-
-// Hide suggestions when clicking outside
-document.addEventListener('click', function(e){ 
-  if(!e.target.closest('#startInput')) qs('startSuggestions').style.display='none'; 
-  if(!e.target.closest('#endInput')) qs('endSuggestions').style.display='none'; 
+qs('clearForm').addEventListener('click', ()=>{
+    if(confirm('ล้างข้อมูลทั้งหมด?')) location.reload();
 });
 
-// Form auto-save
-const formInputs = document.querySelectorAll('.card input, .card select, .card textarea');
-formInputs.forEach(input => {
-  input.addEventListener('input', saveFormData);
-  input.addEventListener('change', saveFormData);
+function updateClearBtns(){
+  qs('clearStart').style.display = qs('startInput').value ? 'flex':'none';
+  qs('clearEnd').style.display = qs('endInput').value ? 'flex':'none';
+}
+
+document.querySelectorAll('.job-type-btn').forEach(b => {
+  b.addEventListener('click', function(){
+    document.querySelectorAll('.job-type-btn').forEach(x=>x.classList.remove('active'));
+    this.classList.add('active');
+    document.querySelectorAll('.job-options-panel').forEach(p=>p.classList.remove('active'));
+    qs(this.dataset.job+'Options').classList.add('active');
+  });
 });
 
-// Copy Special Text Handler
-qs('copySpecialTextBtn').addEventListener('click', function() {
-  if (!window._res) {
-    alert(currentLanguage === 'th' ? 'กรุณาคำนวณราคาก่อนค่ะ' : 'Please calculate price first');
-    return;
-  }
-  const textToCopy = generateSpecialText();
-  copyToClipboard(textToCopy);
+document.querySelectorAll('.urgency-btn').forEach(b => {
+  b.addEventListener('click', function(){
+    const p = this.parentElement;
+    p.querySelectorAll('.urgency-btn').forEach(x=>x.classList.remove('active'));
+    this.classList.add('active');
+  });
 });
 
-// Clear form
-qs('clearForm').addEventListener('click', function() {
-  if (confirm(currentLanguage === 'th' 
-    ? 'ต้องการล้างฟอร์มทั้งหมดหรือไม่?' 
-    : 'Clear all form data?')) {
-    
-    // Clear all inputs
-    document.querySelectorAll('input[type="text"], input[type="number"], textarea').forEach(el => el.value = '');
-    document.querySelectorAll('input[type="checkbox"]').forEach(el => el.checked = false);
-    
-    // Reset specific states
-    qs('distanceResult').style.display = 'none';
-    qs('output').style.display = 'none';
-    
-    // Reset locations
-    startLocation = null;
-    endLocation = null;
-    updateClearButtons();
-    
-    // Reset urgency buttons
-    document.querySelectorAll('.urgency-buttons .urgency-btn').forEach((btn, index) => {
-      if (index === 0) {
-        btn.classList.add('active');
-      } else {
-        btn.classList.remove('active');
-      }
-    });
-    
-    // Reset job type to hire and deposit options to pet
-    switchJobType('hire');
-    document.querySelector('input[name="depositType"][value="pet"]').checked = true;
-    document.querySelector('input[name="petSize"][value="small"]').checked = true;
-    document.querySelector('input[name="motorClass"][value="small"]').checked = true;
-    updateDepositOptions();
-    
-    // Reset manual deposit inputs to default values
-    qs('hireDeposit').value = '1000';
-    qs('petDeposit').value = '500';
-    qs('motorDeposit').value = '500';
-    qs('generalPrice').value = '0';
-    qs('generalDeposit').value = '500';
-    
-    localStorage.removeItem(CONFIG.FORM_DATA_KEY);
-    
-    speakNotification(currentLanguage === 'th' 
-      ? 'ล้างฟอร์มทั้งหมดแล้วค่ะ' 
-      : 'Form cleared');
-  }
+document.querySelectorAll('input[name="depositType"]').forEach(r => {
+  r.addEventListener('change', function(){
+    document.querySelectorAll('.service-option-choice').forEach(c=>c.classList.remove('active'));
+    this.parentElement.classList.add('active');
+    ['pet','motor','general'].forEach(t => qs(t+'Options').style.display='none');
+    qs(this.value==='motorcycle'?'motor':this.value+'Options').style.display='block';
+  });
 });
 
-/* ================= Initialize ================= */
-window.addEventListener('load', () => {
-  // Set default language
-  const savedLang = localStorage.getItem('transport_language') || 'th';
-  changeLanguage(savedLang, true); // Skip save
-  
-  // Load form data (will handle language reset if needed)
-  loadFormData();
-  
-  // Initialize urgency buttons
-  initUrgencyButtons();
-  
-  // Initialize deposit options
-  updateDepositOptions();
-  
-  speakNotification(currentLanguage === 'th'
-    ? 'โปรแกรมคำนวณราคาขนส่งพร้อมใช้งานแล้วค่ะ ยินดีต้อนรับค่ะ'
-    : 'Transport price calculator is ready. Welcome!');
-});
 </script>
 </body>
 </html>
